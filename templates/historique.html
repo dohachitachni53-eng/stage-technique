@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affectations - Mourtazik</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; background-color: #f8f9fa; }
+        .header { background-color: #343a40; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .table-container { background-color: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .btn-retour { margin-bottom: 20px; }
+        .category-row { 
+            background-color: #e9ecef; 
+            font-weight: bold;
+            border-left: 5px solid #343a40;
+        }
+        .table { margin-bottom: 0; }
+        .table th { background-color: #f1f1f1; }
+        .required-field { border-left: 3px solid #dc3545; }
+        .required-field { 
+            border-left: 3px solid #dc3545;
+            background-color: #fff3f3;
+        }
+        .locked-field {
+            background-color: #e9ecef;
+            pointer-events: none;
+        }
+        .modal-lg-custom {
+            max-width: 90%;
+        }
+        @media print {
+            .no-print { display: none; }
+            body { padding: 0; background-color: white; }
+            .table { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-retour">
+            <i class="fas fa-arrow-left"></i> Retour au dashboard
+        </a>
+        <div class="header">
+            <h1>Affectations du personnel - Groupe B</h1>
+            <h2>Chef d'escale: Mohammed Mourtazik</h2>
+            <p class="mb-0">Remplissez tous les champs et enregistrez. Les champs seront vidés après enregistrement.</p>
+        </div>
+
+        <form method="POST" action="/enregistrer-affectations" id="affectationForm">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Shift</label>
+                    <select name="shift" class="form-select" id="shift-select" required>
+                        {% for shift in shifts %}
+                            <option value="{{ shift.id }}" {% if selected_shift == shift.id %}selected{% endif %}>{{ shift.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control" id="date-select" value="{{ today }}" required>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <button type="button" class="btn btn-info me-2" onclick="loadAffectations()">
+                        <i class="fas fa-sync"></i> Actualiser
+                    </button>
+                    <button type="button" class="btn btn-warning me-2" id="btnBloquer" onclick="bloquerInitial()">
+                        <i class="fas fa-lock"></i> Bloquer État Initial
+                    </button>
+                    <button type="button" class="btn btn-secondary me-2" data-bs-toggle="modal" data-bs-target="#historiqueModal">
+                        <i class="fas fa-history"></i> Historique
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="btnEnregistrer">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Matricule</th>
+                            <th>Nom/Prénom</th>
+                            <th>Affectation Initiale</th>
+                            <th>Affectation Finale</th>
+                            <th>Observation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Sections des catégories répétées avec les corrections -->
+                        {% for emp in employes %}
+                        <tr class="{% if loop.first and emp.fonction == 'CHEF D\'ESCALE' %}category-row{% endif %}">
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{{ affectations.get(emp.matricule, {}).observation or '' }}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Historique -->
+    <div class="modal fade" id="historiqueModal" tabindex="-1" aria-labelledby="historiqueModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg-custom">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historiqueModalLabel">Historique des Affectations</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="historique-date">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary" onclick="chargerHistorique()">
+                                <i class="fas fa-search"></i> Rechercher
+                            </button>
+                        </div>
+                    </div>
+                    <div id="historique-content">
+                        <!-- Le contenu dynamique sera chargé ici -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-success" onclick="imprimerHistorique()">
+                        <i class="fas fa-print"></i> Imprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonction d'actualisation améliorée
+        function loadAffectations() {
+            // Réinitialisation côté client
+            document.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+            
+            // Rechargement côté serveur
+            const shift = document.getElementById('shift-select').value;
+            const date = document.getElementById('date-select').value;
+            window.location.href = `/mourtazik?shift=${shift}&date=${date}&refresh=true`;
+        }
+
+        // Fonction de chargement de l'historique
+        function chargerHistorique() {
+            const date = document.getElementById('historique-date').value;
+            if (!date) return alert('Veuillez sélectionner une date');
+
+            fetch(`/historique-affectations?date=${date}`)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('historique-content').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    document.getElementById('historique-content').innerHTML = `
+                        <div class="alert alert-danger">
+                            Erreur de chargement des données : ${error.message}
+                        </div>
+                    `;
+                });
+        }
+
+        // Autres fonctions maintenues avec améliorations
+        function imprimerHistorique() {
+            const printContent = document.getElementById('historique-content').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <h2>Historique - ${document.getElementById('historique-date').value}</h2>
+                ${printContent}
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+        }
+
+        // Validation améliorée
+        document.getElementById('affectationForm').addEventListener('submit', function(e) {
+            const invalidFields = Array.from(document.querySelectorAll('input[name$="_initiale"]'))
+                .filter(input => !input.value.trim() && !input.readOnly);
+
+            if (invalidFields.length > 0) {
+                e.preventDefault();
+                invalidFields.forEach(input => input.classList.add('required-field'));
+                alert('Veuillez remplir toutes les affectations initiales marquées en rouge !');
+            }
+        });
+    </script>
+</body>
+</html>

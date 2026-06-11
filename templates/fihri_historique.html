@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Historique des Affectations - Fihri</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label for="date-selector" class="form-label">Sélectionner une date :</label>
+            <input type="date" class="form-control" id="date-selector" value="{{ today }}">
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+            <button id="load-history-btn" class="btn btn-primary">
+                <i class="fas fa-search"></i> Charger l'historique
+            </button>
+        </div>
+    </div>
+    
+    <div id="history-container">
+        <!-- Le contenu de l'historique sera chargé ici via AJAX -->
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Charger l'historique pour la date du jour au chargement de la page
+    loadHistory('{{ today }}');
+    
+    // Gestion du clic sur le bouton de chargement
+    $('#load-history-btn').click(function() {
+        const selectedDate = $('#date-selector').val();
+        loadHistory(selectedDate);
+    });
+    
+    function loadHistory(date) {
+        $('#history-container').html('<div class="text-center"><i class="fas fa-spinner fa-spin fa-2x"></i></div>');
+        
+        $.get('/historique-affectations-fihri?date=' + date, function(data) {
+            $('#history-container').html(data);
+        }).fail(function() {
+            $('#history-container').html('<div class="alert alert-danger">Erreur lors du chargement des données</div>');
+        });
+    }
+});
+</script>
+{% endblock %}

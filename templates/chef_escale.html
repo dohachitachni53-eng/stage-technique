@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Affectations - Chef d'Escale</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .header {
+            background-color: #0d6efd;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        .table-responsive {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .table th {
+            background-color: #f1f5fd;
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .form-check-input:checked {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .repos-row {
+            background-color: #fff8e1;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1><i class="fas fa-user-shield me-2"></i>Gestion des Affectations</h1>
+                <div>
+                    <span class="me-3">Bienvenue, {{ chef.nom }} {{ chef.prenom }} (Groupe {{ chef.groupe_nom }})</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-light">
+                        <i class="fas fa-sign-out-alt"></i> Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="fas fa-calendar-day me-2"></i>Date du jour: {{ today }}
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom & Prénom</th>
+                        <th>Fonction</th>
+                        <th>Shift</th>
+                        <th>Affectation Initiale</th>
+                        <th>Affectation Finale</th>
+                        <th>Observation</th>
+                        <th>En Repos</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employe in employes %}
+                    <tr class="{% if affectations.get(employe.matricule, {}).get('est_en_repos') %}repos-row{% endif %}">
+                        <form method="POST" action="{{ url_for('update_affectation') }}">
+                            <input type="hidden" name="matricule" value="{{ employe.matricule }}">
+                            <input type="hidden" name="date" value="{{ today }}">
+                            
+                            <td>{{ employe.matricule }}</td>
+                            <td>{{ employe.nom }} {{ employe.prenom }}</td>
+                            <td>{{ employe.fonction }}</td>
+                            
+                            <td>
+                                <select name="shift_id" class="form-select form-select-sm">
+                                    {% for shift in shifts %}
+                                    <option value="{{ shift.id }}" 
+                                        {% if affectations.get(employe.matricule, {}).get('shift_id') == shift.id %}selected{% endif %}>
+                                        {{ shift.nom }} ({{ shift.heure_debut }} - {{ shift.heure_fin }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            
+                            <td>
+                                <input type="text" name="affectation_initiale" class="form-control form-control-sm" 
+                                    value="{{ affectations.get(employe.matricule, {}).get('affectation_initiale', '') }}">
+                            </td>
+                            
+                            <td>
+                                <input type="text" name="affectation_finale" class="form-control form-control-sm" 
+                                    value="{{ affectations.get(employe.matricule, {}).get('affectation_finale', '') }}">
+                            </td>
+                            
+                            <td>
+                                <input type="text" name="observation" class="form-control form-control-sm" 
+                                    value="{{ affectations.get(employe.matricule, {}).get('observation', '') }}">
+                            </td>
+                            
+                            <td class="text-center">
+                                <div class="form-check form-switch d-flex justify-content-center">
+                                    <input class="form-check-input" type="checkbox" name="est_en_repos" 
+                                        id="repos-{{ employe.matricule }}" 
+                                        {% if affectations.get(employe.matricule, {}).get('est_en_repos') %}checked{% endif %}>
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-save"></i> Enregistrer
+                                </button>
+                            </td>
+                        </form>
+                    </tr>
+                    
+                    <!-- Ligne pour le type de repos (visible seulement si en repos) -->
+                    <tr id="repos-type-{{ employe.matricule }}" 
+                        class="repos-details {% if not affectations.get(employe.matricule, {}).get('est_en_repos') %}d-none{% endif %}">
+                        <td colspan="8">
+                            <div class="d-flex align-items-center">
+                                <span class="me-2">Type de repos:</span>
+                                <select name="type_repos_code" class="form-select form-select-sm w-auto">
+                                    <option value="">-- Sélectionnez --</option>
+                                    {% for tr in types_repos %}
+                                    <option value="{{ tr.code }}" 
+                                        {% if affectations.get(employe.matricule, {}).get('type_repos_code') == tr.code %}selected{% endif %}>
+                                        {{ tr.code }} - {{ tr.description }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Gestion de l'affichage des types de repos quand on coche/décoche "En repos"
+        document.querySelectorAll('[name="est_en_repos"]').forEach(checkbox => {
+            const matricule = checkbox.id.replace('repos-', '');
+            const reposRow = document.getElementById(`repos-type-${matricule}`);
+            
+            checkbox.addEventListener('change', function() {
+                if(this.checked) {
+                    reposRow.classList.remove('d-none');
+                } else {
+                    reposRow.classList.add('d-none');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

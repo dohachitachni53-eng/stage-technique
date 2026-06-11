@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programmation des Repos - Groupe B</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { padding: 20px; background-color: #f8f9fa; }
+        .header { background-color: #343a40; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .table-container { background-color: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.1); overflow-x: auto; }
+        .table-responsive { overflow-x: auto; }
+        .repos-cell { min-width: 120px; }
+        .btn-print { margin-bottom: 20px; }
+        .legend { margin-bottom: 20px; }
+        .legend-item { display: inline-block; margin-right: 15px; }
+        .disabled-select { background-color: #e9ecef; opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mb-3">
+            <i class="fas fa-arrow-left"></i> Retour au dashboard
+        </a>
+        
+        <div class="header">
+            <h1>Programmation des Repos - Semaine du {{ dates_semaine[0].strftime('%d/%m/%Y') }} au {{ dates_semaine[-1].strftime('%d/%m/%Y') }}</h1>
+            <h2>Groupe B - Chef d'escale: Mohammed Mourtazik</h2>
+        </div>
+
+        <div class="legend">
+            <h4>Légende :</h4>
+            <div class="legend-item"><span class="badge bg-secondary">RH</span> Repos Hebdomadaire</div>
+            <div class="legend-item"><span class="badge bg-primary">RC</span> Repos Complémentaire</div>
+            <div class="legend-item"><span class="badge bg-success">C-A</span> Congé Administratif</div>
+            <div class="legend-item"><span class="badge bg-danger">A</span> Absence non justifiée</div>
+            <div class="legend-item"><span class="badge bg-warning text-dark">M</span> Maladie</div>
+            <div class="legend-item"><span class="badge bg-info">AT</span> Accident de travail</div>
+            <div class="legend-item"><span class="badge bg-dark">F</span> Formation</div>
+            <div class="legend-item"><span class="badge bg-light text-dark">MISSION</span> Mission</div>
+        </div>
+
+        <button onclick="window.print()" class="btn btn-primary btn-print">
+            <i class="fas fa-print"></i> Imprimer la programmation
+        </button>
+
+        <div class="table-container">
+            <form method="POST" action="{{ url_for('programmation_repos') }}">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Matricule</th>
+                                <th>Nom & Prénom</th>
+                                <th>Groupe</th>
+                                {% for date in dates_semaine %}
+                                    <th class="repos-cell">{{ date.strftime('%a %d/%m') }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for matricule, data in employes.items() %}
+                            <tr>
+                                <td>{{ matricule }}</td>
+                                <td>{{ data.nom }}</td>
+                                <td>{{ data.groupe }}</td>
+                                {% for date in dates_semaine %}
+                                    <td>
+                                        <select name="repos_{{ matricule }}_{{ date.strftime('%Y-%m-%d') }}"
+                                                class="form-select form-select-sm"
+                                                {% if not est_mourtazik %}disabled class="form-select form-select-sm disabled-select"{% endif %}>
+                                            <option value=""></option>
+                                            <option value="RH" {% if data.repos[date] == 'RH' %}selected{% endif %}>RH</option>
+                                            <option value="RC" {% if data.repos[date] == 'RC' %}selected{% endif %}>RC</option>
+                                            <option value="C-A" {% if data.repos[date] == 'C-A' %}selected{% endif %}>C-A</option>
+                                            <option value="A" {% if data.repos[date] == 'A' %}selected{% endif %}>A</option>
+                                            <option value="M" {% if data.repos[date] == 'M' %}selected{% endif %}>M</option>
+                                            <option value="AT" {% if data.repos[date] == 'AT' %}selected{% endif %}>AT</option>
+                                            <option value="F" {% if data.repos[date] == 'F' %}selected{% endif %}>F</option>
+                                            <option value="MISSION" {% if data.repos[date] == 'MISSION' %}selected{% endif %}>MISSION</option>
+                                        </select>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if est_mourtazik %}
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Enregistrer la programmation
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Employés - Port Autonome</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1D3461;
+            --secondary-color: #1F487E;
+            --accent-color: #6290C8;
+            --light-color: #F0F7FF;
+            --dark-color: #0A2342;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            background-image: url('https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .overlay {
+            background-color: rgba(240, 247, 255, 0.95);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--accent-color);
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: none;
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+            background-color: white;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-secondary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4a7cb8;
+            border-color: #4a7cb8;
+        }
+        
+        .table-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        
+        .table th {
+            background-color: var(--primary-color);
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        
+        .category-row {
+            background-color: var(--light-color);
+            font-weight: bold;
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--primary-color);
+        }
+        
+        .search-container {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .employee-card {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .employee-card .card-title {
+            color: var(--primary-color);
+        }
+        
+        .badge-group-A {
+            background-color: #2C4D7E;
+        }
+        
+        .badge-group-B {
+            background-color: #343a40;
+        }
+        
+        .badge-group-C {
+            background-color: #1D3461;
+        }
+        
+        .waves-decoration {
+            height: 150px;
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="%231D3461"/><path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" fill="%231D3461"/><path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="%231D3461"/></svg>');
+            background-size: cover;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <div class="container py-4">
+            <!-- Header -->
+            <div class="header text-center">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="mb-0"><i class="fas fa-anchor me-2"></i>Gestion du Personnel Portuaire</h1>
+                    <div>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+                <hr class="my-3 bg-light">
+                <div class="d-flex justify-content-around">
+                    <div class="text-center">
+                        <h5 class="mb-1">Groupe A</h5>
+                        <p class="mb-0">Chef: Rachid Essalah</p>
+                    </div>
+                    <div class="text-center">
+                        <h5 class="mb-1">Groupe B</h5>
+                        <p class="mb-0">Chef: Mohammed Mourtazik</p>
+                    </div>
+                    <div class="text-center">
+                        <h5 class="mb-1">Groupe C</h5>
+                        <p class="mb-0">Chef: Ahmed Fihri</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="search-container mb-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" placeholder="Rechercher un employé..." id="searchInput">
+                            <button class="btn btn-primary" type="button">Rechercher</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex">
+                            <select class="form-select me-2" id="groupeFilter">
+                                <option value="">Tous les groupes</option>
+                                <option value="A">Groupe A</option>
+                                <option value="B">Groupe B</option>
+                                <option value="C">Groupe C</option>
+                            </select>
+                            <select class="form-select" id="fonctionFilter">
+                                <option value="">Toutes les fonctions</option>
+                                <option value="CHEF D'ESCALE">Chef d'escale</option>
+                                <option value="CEL">Conducteur Engin Levage</option>
+                                <option value="CER">Conducteur Engin Roulant</option>
+                                <option value="DOCKER">Docker</option>
+                                <option value="PESEUR">Peseur</option>
+                                <option value="CE">Chef d'équipe</option>
+                                <option value="CP">Contremaître</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="row">
+                <div class="col-md-4">
+                    <!-- Employee Summary Cards -->
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-chart-pie me-2"></i>Statistiques</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6 mb-3">
+                                    <div class="card employee-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Total Employés</h5>
+                                            <h2 class="text-primary">{{ total_employes }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="card employee-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Chefs d'escale</h5>
+                                            <h2 class="text-primary">{{ total_chefs }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="card employee-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Group A</h5>
+                                            <h2>{{ groupe_a_count }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="card employee-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Group B</h5>
+                                            <h2>{{ groupe_b_count }}</h2>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-bolt me-2"></i>Actions Rapides
+                        </div>
+                        <div class="card-body">
+                            <button class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                                <i class="fas fa-user-plus me-2"></i>Ajouter Employé
+                            </button>
+                            <button class="btn btn-secondary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#assignShiftModal">
+                                <i class="fas fa-calendar-alt me-2"></i>Affecter Shift
+                            </button>
+                            <button class="btn btn-info w-100 text-white" data-bs-toggle="modal" data-bs-target="#generateReportModal">
+                                <i class="fas fa-file-export me-2"></i>Générer Rapport
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <!-- Employee List -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-users me-2"></i>Liste des Employés</span>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-table"></i></button>
+                                <button class="btn btn-sm btn-outline-primary active"><i class="fas fa-th-large"></i></button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <ul class="nav nav-tabs mb-3" id="employeeTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">Tous</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="groupA-tab" data-bs-toggle="tab" data-bs-target="#groupA" type="button" role="tab">Groupe A</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="groupB-tab" data-bs-toggle="tab" data-bs-target="#groupB" type="button" role="tab">Groupe B</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="groupC-tab" data-bs-toggle="tab" data-bs-target="#groupC" type="button" role="tab">Groupe C</button>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content" id="employeeTabsContent">
+                                <div class="tab-pane fade show active" id="all" role="tabpanel">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Matricule</th>
+                                                    <th>Nom</th>
+                                                    <th>Fonction</th>
+                                                    <th>Groupe</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for emp in employes %}
+                                                <tr>
+                                                    <td>{{ emp.matricule }}</td>
+                                                    <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                                                    <td>{{ emp.fonction }}</td>
+                                                    <td>
+                                                        {% if emp.groupe_id == 1 %}
+                                                            <span class="badge badge-group-A">A</span>
+                                                        {% elif emp.groupe_id == 2 %}
+                                                            <span class="badge badge-group-B">B</span>
+                                                        {% else %}
+                                                            <span class="badge badge-group-C">C</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEmployeeModal{{ emp.matricule }}">
+                                                            <i class="fas fa-edit"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteEmployeeModal{{ emp.matricule }}">
+                                                            <i class="fas fa-trash"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                
+                                <!-- Repeat similar structure for other tabs -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-labelledby="addEmployeeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="addEmployeeModalLabel"><i class="fas fa-user-plus me-2"></i>Ajouter un Employé</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{{ url_for('ajouter_employe') }}">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Matricule</label>
+                                <input type="text" class="form-control" name="matricule" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" class="form-control" name="nom" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" class="form-control" name="prenom" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fonction</label>
+                                <select class="form-select" name="fonction" required>
+                                    <option value="CHEF D'ESCALE">Chef d'escale</option>
+                                    <option value="CEL">Conducteur Engin Levage</option>
+                                    <option value="CER">Conducteur Engin Roulant</option>
+                                    <option value="DOCKER">Docker</option>
+                                    <option value="PESEUR">Peseur</option>
+                                    <option value="CE">Chef d'équipe</option>
+                                    <option value="CP">Contremaître</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Groupe</label>
+                                <select class="form-select" name="groupe_id" required>
+                                    <option value="1">Groupe A</option>
+                                    <option value="2">Groupe B</option>
+                                    <option value="3">Groupe C</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Sous-traitant</label>
+                                <select class="form-select" name="est_sous_traitant">
+                                    <option value="0">Non</option>
+                                    <option value="1">Oui</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Chef d'escale</label>
+                                <select class="form-select" name="est_chef_escale">
+                                    <option value="0">Non</option>
+                                    <option value="1">Oui</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Employee Modals (one for each employee) -->
+    {% for emp in employes %}
+    <div class="modal fade" id="editEmployeeModal{{ emp.matricule }}" tabindex="-1" aria-labelledby="editEmployeeModalLabel{{ emp.matricule }}" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="editEmployeeModalLabel{{ emp.matricule }}"><i class="fas fa-edit me-2"></i>Modifier Employé</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{{ url_for('modifier_employe', matricule=emp.matricule) }}">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Matricule</label>
+                                <input type="text" class="form-control" name="matricule" value="{{ emp.matricule }}" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" class="form-control" name="nom" value="{{ emp.nom }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" class="form-control" name="prenom" value="{{ emp.prenom }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fonction</label>
+                                <select class="form-select" name="fonction" required>
+                                    <option value="CHEF D'ESCALE" {% if emp.fonction == "CHEF D'ESCALE" %}selected{% endif %}>Chef d'escale</option>
+                                    <option value="CEL" {% if emp.fonction == "CEL" %}selected{% endif %}>Conducteur Engin Levage</option>
+                                    <option value="CER" {% if emp.fonction == "CER" %}selected{% endif %}>Conducteur Engin Roulant</option>
+                                    <option value="DOCKER" {% if emp.fonction == "DOCKER" %}selected{% endif %}>Docker</option>
+                                    <option value="PESEUR" {% if emp.fonction == "PESEUR" %}selected{% endif %}>Peseur</option>
+                                    <option value="CE" {% if emp.fonction == "CE" %}selected{% endif %}>Chef d'équipe</option>
+                                    <option value="CP" {% if emp.fonction == "CP" %}selected{% endif %}>Contremaître</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Groupe</label>
+                                <select class="form-select" name="groupe_id" required>
+                                    <option value="1" {% if emp.groupe_id == 1 %}selected{% endif %}>Groupe A</option>
+                                    <option value="2" {% if emp.groupe_id == 2 %}selected{% endif %}>Groupe B</option>
+                                    <option value="3" {% if emp.groupe_id == 3 %}selected{% endif %}>Groupe C</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Sous-traitant</label>
+                                <select class="form-select" name="est_sous_traitant">
+                                    <option value="0" {% if not emp.est_sous_traitant %}selected{% endif %}>Non</option>
+                                    <option value="1" {% if emp.est_sous_traitant %}selected{% endif %}>Oui</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Chef d'escale</label>
+                                <select class="form-select" name="est_chef_escale">
+                                    <option value="0" {% if not emp.est_chef_escale %}selected{% endif %}>Non</option>
+                                    <option value="1" {% if emp.est_chef_escale %}selected{% endif %}>Oui</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Delete Employee Modals (one for each employee) -->
+    {% for emp in employes %}
+    <div class="modal fade" id="deleteEmployeeModal{{ emp.matricule }}" tabindex="-1" aria-labelledby="deleteEmployeeModalLabel{{ emp.matricule }}" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteEmployeeModalLabel{{ emp.matricule }}"><i class="fas fa-trash me-2"></i>Supprimer Employé</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer l'employé <strong>{{ emp.nom }} {{ emp.prenom }}</strong> ({{ emp.matricule }}) ?</p>
+                    <p class="text-danger">Cette action est irréversible !</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="POST" action="{{ url_for('supprimer_employe', matricule=emp.matricule) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Assign Shift Modal -->
+    <div class="modal fade" id="assignShiftModal" tabindex="-1" aria-labelledby="assignShiftModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="assignShiftModalLabel"><i class="fas fa-calendar-alt me-2"></i>Affecter un Shift</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{{ url_for('affecter_shift') }}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Employé</label>
+                            <select class="form-select" name="employe_matricule" required>
+                                {% for emp in employes %}
+                                <option value="{{ emp.matricule }}">{{ emp.nom }} {{ emp.prenom }} ({{ emp.matricule }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Shift</label>
+                            <select class="form-select" name="shift_id" required>
+                                {% for shift in shifts %}
+                                <option value="{{ shift.id }}">{{ shift.nom }} ({{ shift.heure_debut }} - {{ shift.heure_fin }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" name="date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Affectation Initiale</label>
+                            <input type="text" class="form-control" name="affectation_initiale">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Affectation Finale</label>
+                            <input type="text" class="form-control" name="affectation_finale">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Observation</label>
+                            <textarea class="form-control" name="observation" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate Report Modal -->
+    <div class="modal fade" id="generateReportModal" tabindex="-1" aria-labelledby="generateReportModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="generateReportModalLabel"><i class="fas fa-file-export me-2"></i>Générer un Rapport</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{{ url_for('generer_rapport') }}">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Type de Rapport</label>
+                            <select class="form-select" name="report_type" required>
+                                <option value="liste_employes">Liste des employés</option>
+                                <option value="affectations_journalieres">Affectations journalières</option>
+                                <option value="repos_planifies">Repos planifiés</option>
+                                <option value="par_groupe">Par groupe</option>
+                                <option value="par_fonction">Par fonction</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date de début</label>
+                                <input type="date" class="form-control" name="date_debut">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date de fin</label>
+                                <input type="date" class="form-control" name="date_fin">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Format</label>
+                            <select class="form-select" name="format" required>
+                                <option value="pdf">PDF</option>
+                                <option value="excel">Excel</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-info text-white">Générer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="waves-decoration"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            const searchValue = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchValue) ? '' : 'none';
+            });
+        });
+        
+        // Filter functionality
+        document.getElementById('groupeFilter').addEventListener('change', filterTable);
+        document.getElementById('fonctionFilter').addEventListener('change', filterTable);
+        
+        function filterTable() {
+            const groupeValue = document.getElementById('groupeFilter').value;
+            const fonctionValue = document.getElementById('fonctionFilter').value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const groupeCell = row.cells[3].textContent.trim();
+                const fonctionCell = row.cells[2].textContent.trim();
+                
+                const groupeMatch = groupeValue === '' || groupeCell.includes(groupeValue);
+                const fonctionMatch = fonctionValue === '' || fonctionCell.includes(fonctionValue);
+                
+                row.style.display = (groupeMatch && fonctionMatch) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

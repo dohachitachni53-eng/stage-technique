@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affectations - Mourtazik</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0a2342;
+            --primary-light: #122545;
+            --secondary-color: #0f55a5;
+            --accent-color: #b28d14;
+            --text-light: #f8f9fa;
+            --table-border: #c0c5ce;
+            --background-gray: #e8f0fe;
+            --danger-color: #d9534f;
+            --warning-color: #b28d14;
+            --success-color: #266126;
+            --ocean-blue: #013e61;
+        }
+        
+        body {
+            background-color: var(--background-gray);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            position: relative;
+            padding: 20px;
+            background-image: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 35, 66, 0.85);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border: 1px solid var(--secondary-color);
+        }
+        
+        /* Bouton retour stylé */
+        .back-to-dashboard {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: white;
+            color: var(--primary-dark);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--accent-color);
+        }
+        
+        .back-to-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        /* Header stylé */
+        .main-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            color: var(--text-light);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            border: 1px solid var(--secondary-color);
+            background-image: url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+        
+        .main-header:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .main-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent-color);
+        }
+        
+        .main-header h1 {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        
+        .main-header h2 {
+            font-weight: 400;
+            font-size: 1.2rem;
+            opacity: 0.9;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .main-header p {
+            margin-bottom: 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Contrôles de filtre */
+        .filter-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--secondary-color);
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+        
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 200px;
+        }
+        
+        .filter-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--primary-dark);
+        }
+        
+        .filter-control {
+            border-radius: 6px;
+            padding: 8px 12px;
+            border: 1px solid var(--secondary-color);
+            transition: all 0.3s ease;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .filter-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(245, 166, 35, 0.25);
+            outline: none;
+        }
+        
+        /* Boutons stylés */
+        .btn-group-custom {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-left: auto;
+            align-items: flex-end;
+        }
+        
+        .btn-custom {
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            height: 40px;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-custom:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--ocean-blue);
+            color: white;
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #0066a8;
+        }
+        
+        .btn-secondary-custom {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary-custom:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-warning-custom {
+            background-color: var(--accent-color);
+            color: #212529;
+        }
+        
+        .btn-warning-custom:hover {
+            background-color: #e6951a;
+        }
+        
+        /* Tableau stylé */
+        .table-container {
+            background-color: white;
+            padding: 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease;
+            margin-bottom: 30px;
+            border: 2px solid var(--secondary-color);
+            overflow: hidden;
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+        
+        .table-container:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+        
+        .table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .table thead th {
+            background-color: var(--primary-dark);
+            color: white;
+            font-weight: 500;
+            border: none;
+            padding: 12px 15px;
+            position: sticky;
+            top: 0;
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+        
+        .table thead th:first-child {
+            border-top-left-radius: 8px;
+        }
+        
+        .table thead th:last-child {
+            border-top-right-radius: 8px;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+        
+        .table td, .table th {
+            vertical-align: middle;
+            padding: 10px 15px;
+            border: 1px solid var(--table-border);
+            border-top: none;
+            border-left: none;
+        }
+        
+        .table td:first-child, .table th:first-child {
+            border-left: 1px solid var(--table-border);
+        }
+        
+        .table tbody tr:last-child td {
+            border-bottom: 1px solid var(--table-border);
+        }
+        
+        .table tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 8px;
+        }
+        
+        .table tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 8px;
+        }
+        
+        /* Lignes de catégorie */
+        .category-row { 
+            background-color: rgba(74, 144, 226, 0.2); 
+            font-weight: bold;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .category-row td {
+            font-size: 1rem;
+            color: var(--primary-dark);
+            padding: 8px 15px;
+        }
+        
+        /* Champs de formulaire */
+        .form-control-custom {
+            border-radius: 6px;
+            padding: 8px 12px;
+            border: 1px solid var(--secondary-color);
+            transition: all 0.3s ease;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-control-custom:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(245, 166, 35, 0.25);
+            outline: none;
+        }
+        
+        /* Champs requis */
+        .required-field { 
+            border-left: 3px solid var(--danger-color);
+            background-color: rgba(217, 83, 79, 0.1);
+        }
+        
+        /* Champs verrouillés */
+        .locked-field {
+            background-color: #f8f9fa;
+            pointer-events: none;
+            color: #6c757d;
+        }
+        
+        /* Modals stylés */
+        .modal-content {
+            border-radius: 8px;
+            border: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-dark);
+            color: white;
+            border-radius: 8px 8px 0 0;
+            padding: 16px 20px;
+            border-bottom: none;
+            background-image: url('https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+        
+        .modal-title {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .modal-body {
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .modal-footer {
+            border-top: none;
+            padding: 16px 20px;
+            background-color: rgba(248, 249, 250, 0.9);
+            border-radius: 0 0 8px 8px;
+        }
+        
+        /* Modal large custom */
+        .modal-lg-custom {
+            max-width: 90%;
+        }
+        
+        /* Styles pour l'impression */
+        @media print {
+            body { 
+                padding: 0; 
+                margin: 0; 
+                background: white; 
+                font-size: 12pt; 
+                background-image: none;
+            }
+            body::before {
+                display: none;
+            }
+            .no-print, .btn, .modal, .modal-backdrop { 
+                display: none !important; 
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            .table-container { 
+                box-shadow: none; 
+                border: 1px solid #ddd;
+                padding: 0; 
+                background-image: none;
+                margin-bottom: 0;
+            }
+            .print-header { 
+                text-align: center; 
+                margin-bottom: 20px; 
+                border-bottom: 2px solid var(--primary-dark); 
+                padding-bottom: 15px; 
+            }
+            .print-header img { 
+                height: 70px; 
+                margin-bottom: 10px; 
+            }
+            .print-title { 
+                color: var(--primary-dark); 
+                font-size: 18pt; 
+                margin: 5px 0; 
+            }
+            .print-subtitle { 
+                font-size: 14pt; 
+                margin-bottom: 10px; 
+            }
+            .print-date { 
+                font-style: italic; 
+                margin-bottom: 15px; 
+            }
+            table { 
+                width: 100%; 
+                border-collapse: collapse; 
+                border: 1px solid #ddd;
+                background-color: white !important;
+            }
+            table th { 
+                background-color: var(--primary-dark) !important; 
+                color: white !important; 
+                border: 1px solid #ddd !important;
+            }
+            table td, table th { 
+                border: 1px solid #ddd !important; 
+                padding: 8px; 
+            }
+            .table-striped tbody tr:nth-of-type(odd) { 
+                background-color: rgba(0,0,0,.03); 
+            }
+            .footer { 
+                margin-top: 30px; 
+                text-align: right; 
+                font-size: 10pt; 
+                border-top: 1px solid #ddd; 
+                padding-top: 10px; 
+            }
+            @page { 
+                size: A4; 
+                margin: 15mm; 
+            }
+        }
+        
+        .no-screen { display: none; }
+        @media print {
+            .no-screen { display: block; }
+            .no-print { display: none; }
+        }
+
+        /* Animation des vagues */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('https://i.imgur.com/EF6zL5Z.png');
+            background-size: 1000px 100px;
+            animation: wave 15s linear infinite;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .wave:nth-child(2) {
+            animation-delay: -5s;
+            animation-duration: 20s;
+            opacity: 0.05;
+            bottom: 10px;
+        }
+
+        .wave:nth-child(3) {
+            animation-delay: -2s;
+            animation-duration: 25s;
+            opacity: 0.07;
+            bottom: 15px;
+        }
+
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1000px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animation des vagues -->
+    <div class="wave"></div>
+    <div class="wave"></div>
+    <div class="wave"></div>
+    
+    <a href="{{ url_for('dashboard') }}" class="back-to-dashboard no-print" title="Retour au dashboard">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    
+    <div class="container">
+        <div class="main-header no-print">
+            <h1>Affectations du personnel - Groupe B</h1>
+            <h2>Chef d'escale: Mohammed Mourtazik</h2>
+            <p>Remplissez tous les champs et enregistrez. Les champs seront vidés après enregistrement.</p>
+        </div>
+
+        <form method="POST" action="/enregistrer-affectations" id="affectationForm">
+            <div class="filter-container no-print">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label class="filter-label">Shift</label>
+                        <select name="shift" class="filter-control" id="shift-select" required>
+                            {% for shift in shifts %}
+                                <option value="{{ shift.id }}" {% if selected_shift == shift.id %}selected{% endif %}>{{ shift.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">Date</label>
+                        <input type="date" name="date" class="filter-control" id="date-select" value="{{ today }}" required>
+                    </div>
+                    
+                    <div class="btn-group-custom">
+                        <button type="button" class="btn-custom btn-secondary-custom" data-bs-toggle="modal" data-bs-target="#historiqueModal">
+                            <i class="fas fa-history"></i> Historique
+                        </button>
+                        <button type="submit" class="btn-custom btn-primary-custom" id="btnEnregistrer">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <button type="button" class="btn-custom btn-warning-custom" id="btnActualiser">
+                            <i class="fas fa-sync-alt"></i> Actualiser
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <!-- En-tête pour l'impression -->
+                <div class="print-header no-screen">
+                    <img src="{{ url_for('static', filename='Marsamaroc-logo.png') }}" alt="Marsa Maroc Logo">
+                    <h1 class="print-title">AFFECTATIONS DU PERSONNEL - GROUPE B</h1>
+                    <h2 class="print-subtitle">Chef d'escale: Mohammed Mourtazik - Shift: <span id="print-shift"></span></h2>
+                    <div class="print-date">Date: <span id="print-date"></span></div>
+                </div>
+                
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Matricule</th>
+                            <th>Nom/Prénom</th>
+                            <th>Affectation Initiale</th>
+                            <th>Affectation Finale</th>
+                            <th>Observation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- CHEFS D'ESCALE -->
+                        <tr class="category-row">
+                            <td colspan="6">CHEFS D'ESCALE</td>
+                        </tr>
+                        {% for emp in employes if emp.fonction == 'CHEF D\'ESCALE' %}
+                        <tr>
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control-custom {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}{% endif %}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).observation or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+
+                        <!-- CONDUCTEURS ENGINS DE LEVAGE (CEL) -->
+                        <tr class="category-row">
+                            <td colspan="6">CONDUCTEURS ENGINS DE LEVAGE (CEL)</td>
+                        </tr>
+                        {% for emp in employes if emp.fonction == 'CEL' %}
+                        <tr>
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control-custom {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}{% endif %}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).observation or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+
+                        <!-- CONDUCTEURS ENGINS ROULANTS (CER) -->
+                        <tr class="category-row">
+                            <td colspan="6">CONDUCTEURS ENGINS ROULANTS (CER)</td>
+                        </tr>
+                        {% for emp in employes if emp.fonction == 'CER' %}
+                        <tr>
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control-custom {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}{% endif %}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).observation or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+
+                        <!-- DOCKERS QUAI -->
+                        <tr class="category-row">
+                            <td colspan="6">DOCKERS QUAI ET CHEFS DE PANNEAUX</td>
+                        </tr>
+                        {% for emp in employes if emp.fonction == 'DOCKER' %}
+                        <tr>
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control-custom {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}{% endif %}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).observation or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+
+                        <!-- CHEF D'EQUIPE (CE/CP) -->
+                        <tr class="category-row">
+                            <td colspan="6">CHEF D'EQUIPE (CE/CP)</td>
+                        </tr>
+                        {% for emp in employes if emp.fonction in ['CE', 'CP'] %}
+                        <tr>
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control-custom {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}{% endif %}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).observation or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+
+                        <!-- PESEURS -->
+                        <tr class="category-row">
+                            <td colspan="6">PESEURS</td>
+                        </tr>
+                        {% for emp in employes if emp.fonction == 'PESEUR' %}
+                        <tr>
+                            <td>{{ emp.fonction }}</td>
+                            <td>{{ emp.matricule }}</td>
+                            <td>{{ emp.nom }} {{ emp.prenom }}</td>
+                            <td>
+                                <input type="text" name="{{ emp.matricule }}_initiale" 
+                                       class="form-control-custom {% if bloque_global %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_initiale or '' }}{% endif %}"
+                                       {% if bloque_global %}readonly{% endif %}>
+                            </td>
+                            <td><input type="text" name="{{ emp.matricule }}_finale" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).affectation_finale or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                            <td><input type="text" name="{{ emp.matricule }}_obs" 
+                                       class="form-control-custom {% if bloque_global and current_user != 'J05042' %}locked-field{% endif %}" 
+                                       value="{% if not reset_force %}{{ affectations.get(emp.matricule, {}).observation or '' }}{% endif %}"
+                                       {% if bloque_global and current_user != 'J05042' %}readonly{% endif %}></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- Pied de page pour l'impression -->
+                <div class="footer no-screen">
+                    <div>Document généré par le système de gestion des ressources</div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Historique -->
+    <div class="modal fade" id="historiqueModal" tabindex="-1" aria-labelledby="historiqueModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg-custom">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="historiqueModalLabel">Historique des Affectations</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" id="historique-date">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-primary" onclick="chargerHistorique()">
+                                <i class="fas fa-search"></i> Rechercher
+                            </button>
+                        </div>
+                    </div>
+                    <div id="historique-content">
+                        <!-- Le contenu de l'historique sera chargé ici -->
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                    <button type="button" class="btn btn-success" onclick="imprimerHistorique()">
+                        <i class="fas fa-print"></i> Imprimer
+                    </button>
+    <!-- Bouton Export Excel -->
+<button type="button" class="btn btn-success" onclick="exporterExcel()">
+    <i class="fas fa-file-excel"></i> Exporter Excel
+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mettre à jour les informations d'impression
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('print-date').textContent = now.toLocaleDateString('fr-FR', options);
+            
+            // Mettre à jour le shift imprimé
+            const shiftSelect = document.getElementById('shift-select');
+            document.getElementById('print-shift').textContent = shiftSelect.options[shiftSelect.selectedIndex].text;
+            
+            // Animation au chargement
+            setTimeout(() => {
+                document.querySelector('.main-header').style.transform = 'translateY(0)';
+            }, 100);
+        });
+
+        function chargerHistorique() {
+            const date = document.getElementById('historique-date').value;
+            if (!date) {
+                alert('Veuillez sélectionner une date');
+                return;
+            }
+
+            fetch(`/historique-affectations?date=${date}`)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('historique-content').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    document.getElementById('historique-content').innerHTML = '<p>Erreur lors du chargement</p>';
+                });
+        }
+
+        function imprimerHistorique() {
+            const printContent = document.getElementById('historique-content').innerHTML;
+            const date = document.getElementById('historique-date').value;
+            
+            // Créer une nouvelle fenêtre pour l'impression
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Historique des Affectations - ${date}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h2 { color: #2c3e50; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #2c3e50; color: white; }
+                        tr:nth-child(even) { background-color: #f2f2f2; }
+                        @page { size: A4; margin: 15mm; }
+                    </style>
+                </head>
+                <body>
+                    <h2>Historique des Affectations - ${date}</h2>
+                    ${printContent}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            setTimeout(function() {
+                                window.close();
+                            }, 100);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        // Validation formulaire
+        document.getElementById('affectationForm').addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            document.querySelectorAll('input[name$="_initiale"]').forEach(input => {
+                if (!input.value.trim() && !input.readOnly) {
+                    input.classList.add('required-field');
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Veuillez remplir toutes les affectations initiales avant enregistrement !');
+            }
+        });
+
+        document.getElementById('btnActualiser').addEventListener('click', function() {
+            if (confirm('Voulez-vous vraiment vider tous les champs ?')) {
+                // Vider tous les champs d'entrée sauf ceux en lecture seule
+                document.querySelectorAll('input[type="text"]').forEach(input => {
+                    if (!input.readOnly) {
+                        input.value = '';
+                    }
+                });
+                
+                // Réinitialiser la validation des champs requis
+                document.querySelectorAll('.required-field').forEach(field => {
+                    field.classList.remove('required-field');
+                });
+            }
+        });
+
+        function loadAffectations() {
+            const shift = document.getElementById('shift-select').value;
+            const date = document.getElementById('date-select').value;
+            window.location.href = `/mourtazik?shift=${shift}&date=${date}`;
+        }
+
+        // Mettre à jour les champs quand le shift ou la date change
+        document.getElementById('shift-select').addEventListener('change', loadAffectations);
+        document.getElementById('date-select').addEventListener('change', loadAffectations);
+
+        // Fonction pour l'impression principale
+        function imprimerPage() {
+            // Sauvegarder le contenu original
+            const originalContent = document.body.innerHTML;
+            
+            // Récupérer uniquement le contenu du tableau à imprimer
+            const printContent = document.querySelector('.table-container').outerHTML;
+            
+            // Remplacer le contenu de la page par le contenu à imprimer
+            document.body.innerHTML = `
+                <div class="print-header">
+                    <img src="{{ url_for('static', filename='Marsamaroc-logo.png') }}" alt="Marsa Maroc Logo">
+                    <h1 class="print-title">AFFECTATIONS DU PERSONNEL - GROUPE B</h1>
+                    <h2 class="print-subtitle">Chef d'escale: Mohammed Mourtazik - Shift: <span id="print-shift"></span></h2>
+                    <div class="print-date">Date: <span id="print-date"></span></div>
+                </div>
+                ${printContent}
+                <div class="footer">
+                    <div>Document généré par le système de gestion des ressources</div>
+                </div>
+            `;
+            
+            // Mettre à jour les informations d'impression
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('print-date').textContent = now.toLocaleDateString('fr-FR', options);
+            
+            const shiftSelect = document.getElementById('shift-select');
+            document.getElementById('print-shift').textContent = shiftSelect.options[shiftSelect.selectedIndex].text;
+            
+            // Imprimer
+            window.print();
+            
+            // Restaurer le contenu original
+            document.body.innerHTML = originalContent;
+        }
+
+        
+        
+
+
+        // Fonction pour exporter en Excel
+function exporterExcel() {
+    // Récupérer la date sélectionnée
+    const date = document.getElementById('historique-date').value;
+    if (!date) {
+        alert('Veuillez sélectionner une date');
+        return;
+    }
+
+    // Rediriger vers la route d'export Excel
+    window.location.href = `/exporter-excel?date=${date}`;
+}
+    </script>
+  
+
+</body>
+</html>

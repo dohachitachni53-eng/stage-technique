@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Groupe B</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+      <style>
+        .badge-acceder {
+            background-color: #2c3e50;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .badge-acceder:hover {
+            background-color: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(44, 62, 80, 0.2);
+        }
+        
+        :root {
+            --primary-dark: #2c3e50;
+            --primary-light: #2c3e50;
+            --secondary-color: #2c3e50;
+            --accent-color: #2c3e50;
+            --text-light: #fafcff;
+            --table-border: #2c3e50;
+            --background-gray: #2c3e50;
+            --danger-color: #bd1223;
+            --warning-color: #e4b833;
+            --success-color: #126024;
+            --wave-color: rgba(44, 62, 80, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #e1e0de;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* Modern Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--primary-dark), var(--primary-light));
+            color: var(--text-light);
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .sidebar-header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin: 0;
+        }
+        
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .nav-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.25rem;
+            border-radius: 8px;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: #7f8f9b;
+        }
+        
+        .nav-link i {
+            width: 24px;
+            text-align: center;
+            margin-right: 0.75rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        
+        /* Dashboard Sections */
+        .dashboard-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .dashboard-section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Modern Header */
+        .page-header {
+            background: #2c3e50;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .page-header h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: white; /* Changé en blanc */
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .page-header p {
+            color: rgba(255,255,255,0.9); /* Changé en blanc avec transparence */
+            font-size: 0.9rem;
+        }
+        
+        /* Dashboard Cards */
+        .dashboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.1) 0%, rgba(44, 62, 80, 0) 100%);
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .dashboard-card:hover::before {
+            opacity: 1;
+        }
+        
+        .dashboard-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+        
+        .dashboard-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .dashboard-card h3 i {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .dashboard-card p {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Modern Filter Cards */
+        .filter-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .filter-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .filter-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+        
+        .filter-card:hover::after {
+            animation: shine 1.5s;
+        }
+        
+        @keyframes shine {
+            0% { left: -50%; opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { left: 150%; opacity: 0; }
+        }
+        
+        .filter-card:hover {
+            box-shadow: 0 8px 25px rgba(15, 15, 15, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .filter-card h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-card h4 i {
+            color: var(--secondary-color);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+            background: white;
+        }
+        
+        /* Modern Buttons */
+        .btn-modern {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            letter-spacing: 0.025em;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-modern::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .btn-modern:hover::after {
+            transform: translateX(100%);
+        }
+        
+        .btn-primary-modern {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary-modern:hover {
+            background: #1a2b3a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3);
+        }
+        
+        .btn-secondary-modern {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-secondary-modern:hover {
+            background: #3a3c3d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 74, 75, 0.3);
+        }
+        
+        /* Legend Pills */
+        .legend-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .legend-pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .legend-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Absence Type Colors */
+        .RH { background-color: #FF6B6B; color: #333; } /* Repos Hebdomadaire */
+        .CA { background-color: #4ECDC4; color: #333; } /* Congé Administratif */
+        .AT { background-color: #45B7D1; color: #333; } /* Accident de Travail */
+        .F { background-color: #A5D8FF; color: #333; }  /* Formation */
+        .M { background-color: #FFD166; color: #333; }  /* Mission */
+        .CN { background-color: #83C5BE; color: #333; } /* Congé Naissance */
+        .MAL { background-color: #FFDDD2; color: #333; } /* Maladie */
+        .RC { background-color: #e8f5e9; color: #333; } /* Repos Compensateur */
+        
+        /* Modern Calendar Grid */
+        .calendar-container {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .calendar-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .calendar-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .calendar-header h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .calendar-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .calendar-table th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-dark);
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .calendar-table td {
+            padding: 0.75rem;
+            vertical-align: top;
+            border-bottom: 1px solid #e5e7eb;
+            min-height: 100px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-table td:hover {
+            background: #f8fafc;
+        }
+        
+        .day-number {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            background: #f8fafc;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-table td:hover .day-number {
+            transform: scale(1.2);
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .repos-entry {
+            font-size: 0.8rem; 
+            margin: 2px 0;
+            padding: 3px;
+            border-radius: 3px;
+            word-break: break-word;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .repos-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .weekend {
+            background: #f1f5f9;
+        }
+        
+        .other-month {
+            background: #f8fafc;
+            opacity: 0.5;
+        }
+        
+        /* Employee Search Card */
+        .search-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .search-card h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .search-card h4 i {
+            color: var(--secondary-color);
+        }
+        
+        .search-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input-wrapper input {
+            flex: 1;
+        }
+        
+        .results-table {
+            background: #f8fafc;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .results-table:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .results-table th {
+            background: #f1f5f9;
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .results-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            color: #475569;
+            transition: all 0.3s ease;
+        }
+        
+        .results-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .results-table tr:hover td {
+            background: white;
+            color: var(--primary-dark);
+        }
+        
+        /* Modern Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card h5 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .stats-value::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--secondary-color);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        
+        .stats-card:hover .stats-value::after {
+            transform: scaleX(1);
+        }
+        
+        /* Print Sections */
+        .print-section { display: none; }
+        
+        @media print {
+            body * { visibility: hidden; }
+            .print-section, .print-section * { 
+                visibility: visible;
+                font-size: 12px;
+            }
+            .print-section { 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 100%; 
+                padding: 10px;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 15px;
+            }
+            .print-table th, .print-table td {
+                border: 1px solid #ddd;
+                padding: 5px;
+                text-align: left;
+            }
+            .print-table th {
+                background-color: #f1f1f1;
+                font-weight: bold;
+            }
+            .print-header {
+                text-align: center;
+                margin-bottom: 10px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #ddd;
+            }
+            .print-title {
+                font-size: 16px;
+                font-weight: bold;
+                margin-bottom: 5px;
+            }
+            .print-subtitle {
+                font-size: 14px;
+                margin-bottom: 5px;
+            }
+            .print-week-title {
+                font-weight: bold;
+                background-color: #f8f9fa;
+                margin-top: 15px;
+                padding: 5px;
+                border-radius: 3px;
+            }
+            .no-print { display: none; }
+            .page-break {
+                page-break-after: always;
+            }
+            .badge {
+                padding: 3px 6px;
+                border-radius: 3px;
+                font-size: 11px;
+                margin-right: 5px;
+            }
+        }
+        
+        .employee-filter, .employee-absences { margin-bottom: 20px; }
+        .signature-line { 
+            width: 200px; 
+            border-top: 1px solid #000; 
+            margin: 20px auto 5px; 
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                position: fixed;
+                top: 1rem;
+                left: 1rem;
+                z-index: 999;
+                background: var(--primary-dark);
+                color: white;
+                border: none;
+                width: 40px;
+                height: 40px;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: 0 4px 12px rgba(14, 13, 13, 0.15);
+                transition: all 0.3s ease;
+            }
+            
+            .mobile-menu-btn:hover {
+                transform: scale(1.1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .filter-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input-wrapper {
+                flex-direction: column;
+            }
+            
+            .calendar-table td {
+                min-height: 80px;
+                padding: 0.5rem;
+            }
+        }
+        
+        /* Styles pour l'impression */
+        @media print {
+            body { padding: 0; margin: 0; background: white; font-size: 12pt; }
+            .no-print, .btn, .modal, .modal-backdrop { display: none !important; }
+            .table-container { box-shadow: none; border: none; padding: 0; }
+            .print-header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #2C4D7E; padding-bottom: 15px; }
+            .print-header img { height: 70px; margin-bottom: 10px; }
+            .print-title { color: #2C4D7E; font-size: 18pt; margin: 5px 0; }
+            .print-subtitle { font-size: 14pt; margin-bottom: 10px; }
+            .print-date { font-style: italic; margin-bottom: 15px; }
+            table { width: 100%; border-collapse: collapse; }
+            table th { background-color: #2C4D7E !important; color: white !important; }
+            table td, table th { border: 1px solid #ddd; padding: 8px; }
+            .table-striped tbody tr:nth-of-type(odd) { background-color: rgba(0,0,0,.03); }
+            .footer { margin-top: 30px; text-align: right; font-size: 10pt; border-top: 1px solid #ddd; padding-top: 10px; }
+            @page { size: A4; margin: 15mm; }
+        }
+        
+        .no-screen { display: none; }
+        @media print {
+            .no-screen { display: block; }
+            .no-print { display: none; }
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        #section-title {
+            color: white;
+        }
+        
+        /* Animation de luxe */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Effet de vague */
+        .wave-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wave-effect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .wave-effect:hover::before {
+            transform: translateX(100%);
+        }
+        
+        /* Effet de pulsation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-effect {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Effet de rotation */
+        .rotate-effect {
+            transition: transform 0.5s ease;
+        }
+        
+        .rotate-effect:hover {
+            transform: rotate(5deg);
+        }
+        
+        /* Effet de lumière */
+        .light-effect {
+            position: relative;
+        }
+        
+        .light-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .light-effect:hover::after {
+            opacity: 0.3;
+        }
+        
+        /* Effet de perspective */
+        .perspective-effect {
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .perspective-effect:hover {
+            transform: perspective(1000px) rotateX(5deg) rotateY(5deg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Tableau de Bord</h1>
+            <p>Gestion des congés et absences</p>
+        </div>
+        
+        <div class="nav-section">
+            <div class="nav-section-title">Navigation</div>
+            <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                <i class="fas fa-home"></i> Accueil
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('recherche')">
+                <i class="fas fa-search"></i> Rechercher un employé
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('calendrier')">
+                <i class="fas fa-calendar-days"></i> Calendrier
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('filtres')">
+                <i class="fas fa-filter"></i> Filtres & Outils
+            </a>
+        </div>
+        
+        <div class="nav-section">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <button class="mobile-menu-btn d-lg-none" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2 id="section-title">Tableau de Bord</h2>
+            <p id="section-description">Gestion des congés et absences pour l'année {{ annee }}</p>
+        </div>
+
+        <!-- Dashboard Home Section -->
+        <div class="dashboard-section active" id="dashboard-section">
+            <div class="dashboard-grid">
+                <div class="dashboard-card" onclick="showSection('recherche')">
+                    <h3><i class="fas fa-search"></i> Rechercher un employé</h3>
+                    <p>Recherchez un employé par nom, prénom ou matricule pour voir ses absences et statistiques.</p>
+                    <div class="text-end">
+                        <span class="badge-acceder ">Accéder <i class="fas fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card" onclick="showSection('calendrier')">
+                    <h3><i class="fas fa-calendar-days"></i> Calendrier des absences</h3>
+                    <p>Visualisez le calendrier complet des absences par mois avec tous les détails.</p>
+                    <div class="text-end">
+                        <span class="badge-acceder ">Accéder <i class="fas fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card" onclick="showSection('filtres')">
+                    <h3><i class="fas fa-filter"></i> Filtres & Outils</h3>
+                    <p>Filtrez les données par période, imprimez rapidement ou consultez les statistiques.</p>
+                    <div class="text-end">
+                        <span class="badge-acceder ">Accéder <i class="fas fa-arrow-right ms-1"></i></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stats-card">
+                    <h5><i class="fas fa-users"></i> Suivi des repos de tous les employés</h5>
+                   
+                    <p class="mb-0 text-muted">Gestion des congés et pauses de l’équipe.</p>
+                </div>
+                
+                <div class="stats-card">
+                    <h5><i class="fas fa-calendar-check"></i> Jours d'absence</h5>
+                    <div class="stats-value" id="total-absences">0</div>
+                    <p class="mb-0 text-muted">Total des jours d'absence cette année</p>
+                </div>
+                
+                <div class="stats-card">
+                    <h5><i class="fas fa-chart-pie"></i> Répartition</h5>
+                    <div class="legend-container">
+                        <span class="legend-pill RH">RH</span>
+                        <span class="legend-pill RC">RC</span>
+                        <span class="legend-pill CA">CA</span>
+                        <span class="legend-pill AT">AT</span>
+                        <span class="legend-pill F">F</span>
+                        <span class="legend-pill M">M</span>
+                        <span class="legend-pill CN">CN</span>
+                        <span class="legend-pill MAL">MAL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Search Section -->
+        <div class="dashboard-section" id="recherche-section">
+            <div class="search-card">
+                <h4><i class="fas fa-search"></i> Rechercher un employé</h4>
+                <div class="search-input-wrapper">
+                    <input type="text" class="form-control" id="search-employee" placeholder="Nom, Prénom ou Matricule">
+                    <button class="btn-modern btn-primary-modern" onclick="searchEmployee()">
+                        <i class="fas fa-search"></i> Rechercher
+                    </button>
+                </div>
+                
+                <div id="employee-results" style="display: none;">
+                    <div class="results-table">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Fonction</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-results-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Absences Section -->
+            <div class="search-card" id="employee-absences-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 id="employee-absences-title"><i class="fas fa-user-clock"></i> Absences de l'employé</h4>
+                    <button class="btn-modern btn-secondary-modern" onclick="printEmployeeAbsences()">
+                        <i class="fas fa-print"></i> Imprimer 
+                    </button>
+                </div>
+                
+                <div class="mb-4">
+                    <select class="form-select w-auto" id="employee-year-filter" onchange="filterEmployeeAbsencesByYear()">
+                        {% for a in annees_disponibles %}
+                            <option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="results-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Jour</th>
+                                <th>Mois</th>
+                                <th>Type d'absence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-absences-body">
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="stats-grid mt-4">
+                    <div class="stats-card">
+                        <h5><i class="fas fa-chart-bar"></i> Statistiques</h5>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Type d'absence</th>
+                                    <th>Nombre de jours</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employee-stats-body">
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>Total</th>
+                                    <th id="employee-total-absences">0</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="dashboard-section" id="calendrier-section">
+            <!-- Filtres pour le calendrier -->
+            <div class="filter-section">
+                <div class="filter-card">
+                    <h4><i class="fas fa-filter"></i> Filtre par période</h4>
+                    <select class="form-select" id="filter-mois" onchange="filtrerMois()">
+                        <option value="tous">Tous les mois</option>
+                        {% for mois in mois_liste %}
+                            <option value="{{ mois.numero }}">{{ mois.nom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-card">
+                    <h4><i class="fas fa-print"></i> Impression rapide</h4>
+                    <select class="form-select" id="select-mois">
+                        {% for mois in mois_liste %}
+                            <option value="{{ mois.numero }}" {% if mois.numero == mois_selectionne %}selected{% endif %}>{{ mois.nom }}</option>
+                        {% endfor %}
+                    </select>
+                    <select class="form-select" id="select-jour">
+                        {% for jour in range(1, 32) %}
+                            <option value="{{ jour }}">{{ jour }}</option>
+                        {% endfor %}
+                    </select>
+                    <select class="form-select" id="select-annee">
+                        {% for a in annees_disponibles %}
+                            <option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn-modern btn-primary-modern w-100" onclick="imprimerSemaineSelectionnee()">
+                        <i class="fas fa-print"></i> Imprimer la semaine
+                    </button>
+                </div>
+    
+                <div class="filter-card">
+                    <h4><i class="fas fa-info-circle"></i> Statistiques</h4>
+                    <div class="stats-value" id="calendar-total-absences">0</div>
+                    <p class="mb-0 text-muted">Total des absences cette année</p>
+                </div>
+            </div>
+            
+            <!-- Calendar Months -->
+            {% for mois in mois_liste %}
+            <div class="calendar-container" id="month-{{ mois.numero }}" data-mois="{{ mois.numero }}">
+                <div class="calendar-header">
+                    <h3>{{ mois.nom }} {{ annee }}</h3>
+                    <button class="btn-modern btn-secondary-modern" onclick="imprimerMois('{{ mois.nom }}', {{ mois.numero }}, {{ annee }})">
+                        <i class="fas fa-print"></i> Imprimer le mois
+                    </button>
+                </div>
+                
+                <table class="calendar-table">
+                    <thead>
+                        <tr>
+                            <th>Lundi</th>
+                            <th>Mardi</th>
+                            <th>Mercredi</th>
+                            <th>Jeudi</th>
+                            <th>Vendredi</th>
+                            <th>Samedi</th>
+                            <th>Dimanche</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set first_day = '%04d-%02d-01'|format(annee, mois.numero)|string_to_date %}
+                        {% set start_day = (first_day.weekday() - 0) % 7 %} {# Lundi comme premier jour #}
+                        {% set days_in_month = mois.jours %}
+                        {% set weeks = ((days_in_month + start_day) / 7)|round(0, 'ceil')|int %}
+                        
+                        {% for week in range(weeks) %}
+                        <tr>
+                            {% for day in range(7) %}
+                                {% set day_number = week * 7 + day - start_day + 1 %}
+                                {% if day_number > 0 and day_number <= days_in_month %}
+                                    {% set date_str = '%04d-%02d-%02d'|format(annee, mois.numero, day_number) %}
+                                    {% set date_obj = date_str|string_to_date %}
+                                    <td {% if day >= 5 %}class="weekend"{% endif %}>
+                                        <div class="day-number">{{ day_number }}</div>
+                                        {% set has_repos = false %}
+                                        {% for emp in employes %}
+                                            {% if date_str in calendrier_data[emp.matricule]['absences'] %}
+                                                {% set has_repos = true %}
+                                                {% set absence = calendrier_data[emp.matricule]['absences'][date_str] %}
+                                                {% set code = absence.split('(')[1].split(')')[0] %}
+                                                <div class="repos-entry {{ code }}" 
+                                                     data-date="{{ date_str }}"
+                                                     data-nom="{{ emp.nom }} {{ emp.prenom }}"
+                                                     data-matricule="{{ emp.matricule }}"
+                                                     data-type="{{ absence }}">
+                                                    {{ emp.nom }} ({{ code }})
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if not has_repos %}
+                                            <div class="text-muted" style="font-size: 0.8rem; text-align: center; padding: 0.5rem;">Aucun repos</div>
+                                        {% endif %}
+                                    </td>
+                                {% else %}
+                                    <td class="other-month"></td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Filters & Tools Section -->
+        <div class="dashboard-section" id="filtres-section">
+            <div class="filter-section">
+                <div class="filter-card">
+                    <h4><i class="fas fa-calendar-days"></i> Filtrer par période</h4>
+                    <select class="form-select" id="annee-select" onchange="changerAnnee()">
+                        {% for a in annees_disponibles %}
+                            <option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-card">
+                    <h4><i class="fas fa-chart-pie"></i> Vue d'ensemble</h4>
+                    <div class="stats-grid" style="grid-template-columns: 1fr;">
+                     
+                        <p class="mb-0 text-muted">Les types de repos</p>
+                    </div>
+                    <div class="legend-container">
+                        <span class="legend-pill RH">RH</span>
+                        <span class="legend-pill RC">RC</span>
+                        <span class="legend-pill CA">CA</span>
+                        <span class="legend-pill AT">AT</span>
+                        <span class="legend-pill F">F</span>
+                        <span class="legend-pill M">M</span>
+                        <span class="legend-pill CN">CN</span>
+                        <span class="legend-pill MAL">MAL</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stats-card">
+                    <h5><i class="fas fa-calendar-alt"></i> Absences par mois</h5>
+                    <div class="chart-container">
+                        <canvas id="absencesParMoisChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="stats-card">
+                    <h5><i class="fas fa-chart-bar"></i> Types d'absence</h5>
+                    <div class="chart-container">
+                        <canvas id="typesAbsenceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Sections -->
+    <!-- Section d'impression pour le mois -->
+    <div class="print-section" id="print-month">
+        <div class="print-header">
+            <img src="{{ url_for('static', filename='Marsamaroc-logo.png') }}" alt="Marsa Maroc Logo">
+            <div class="print-title">CALENDRIER DES REPOS - GROUPE B</div>
+            <div class="print-subtitle" id="print-month-title"></div>
+            <div>Total des personnes en repos: <span id="print-total-repos"></span></div>
+        </div>
+        
+        <div id="print-month-content">
+            <!-- Le contenu sera généré par JavaScript -->
+        </div>
+        
+        <div class="mt-3">
+            <strong>Légende:</strong>
+            <span class="badge RH me-2">RH - Repos Hebdomadaire</span>
+            <span class="badge CA me-2">CA - Congé Administratif</span>
+            <span class="badge AT me-2">AT - Accident de Travail</span>
+            <span class="badge F me-2">F - Formation</span>
+            <span class="badge M me-2">M - Mission</span>
+            <span class="badge CN me-2">CN - Congé Naissance</span>
+            <span class="badge MAL me-2">MAL - Maladie</span>
+        </div>
+    </div>
+
+    <!-- Section d'impression pour la semaine -->
+    <div class="print-section" id="print-week">
+    <div class="print-header">
+        <img src="{{ url_for('static', filename='Marsamaroc-logo.png') }}" alt="Marsa Maroc Logo">
+        <div class="print-title">REPOS DE LA SEMAINE - GROUPE B</div>
+        <div class="print-subtitle">Du <span id="week-start-date"></span> au <span id="week-end-date"></span></div>
+        <div>Total des personnes en repos: <span id="week-total-repos"></span></div>
+    </div>
+        
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th>Nom/Prénom</th>
+                    <th>Matricule</th>
+                    <th>Lundi</th>
+                    <th>Mardi</th>
+                    <th>Mercredi</th>
+                    <th>Jeudi</th>
+                    <th>Vendredi</th>
+                    <th>Samedi</th>
+                    <th>Dimanche</th>
+                </tr>
+            </thead>
+            <tbody id="print-week-body">
+            </tbody>
+        </table>
+        
+        <div class="mt-3">
+            <strong>Légende:</strong>
+            <span class="badge RH me-2">RH - Repos Hebdomadaire</span>
+            <span class="badge CA me-2">CA - Congé Administratif</span>
+            <span class="badge AT me-2">AT - Accident de Travail</span>
+            <span class="badge F me-2">F - Formation</span>
+            <span class="badge M me-2">M - Mission</span>
+            <span class="badge CN me-2">CN - Congé Naissance</span>
+            <span class="badge MAL me-2">MAL - Maladie</span>
+        </div>
+    </div>
+
+    <!-- Section d'impression pour les absences d'un employé -->
+    <div class="print-section" id="print-employee-absences">
+        <div class="print-header">
+            <img src="{{ url_for('static', filename='Marsamaroc-logo.png') }}" alt="Marsa Maroc Logo">
+            <div class="print-title">RELEVÉ D'ABSENCES</div>
+            <div class="print-subtitle" id="print-employee-title"></div>
+            <div>Année: <span id="print-employee-year"></span></div>
+        </div>
+        
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Jour</th>
+                    <th>Mois</th>
+                    <th>Type d'absence</th>
+                </tr>
+            </thead>
+            <tbody id="print-employee-absences-body">
+            </tbody>
+        </table>
+        
+        <div class="mt-3">
+            <h5 class="print-subtitle">STATISTIQUES</h5>
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>Type d'absence</th>
+                        <th>Nombre de jours</th>
+                    </tr>
+                </thead>
+                <tbody id="print-employee-stats-body">
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Total des absences</th>
+                        <th id="print-employee-total"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="mt-4">
+            <div>Fait, le <span id="print-current-date"></span></div>
+        </div>
+        
+        <div class="mt-4 signature">
+            <div class="text-center">
+                <div class="signature-line"></div>
+                <div>Signature</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show specific section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(`${sectionId}-section`).classList.add('active');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Update title and description
+            const titles = {
+                'dashboard': 'Tableau de Bord',
+                'recherche': 'Rechercher un employé',
+                'calendrier': 'Calendrier des absences',
+                'filtres': 'Filtres & Outils'
+            };
+            
+            const descriptions = {
+                'dashboard': 'Gestion des congés et absences pour l\'année {{ annee }}',
+                'recherche': 'Recherchez un employé pour voir ses absences et statistiques',
+                'calendrier': 'Visualisez le calendrier complet des absences par mois',
+                'filtres': 'Filtrez les données et utilisez les outils d\'impression'
+            };
+            
+            document.getElementById('section-title').textContent = titles[sectionId];
+            document.getElementById('section-description').textContent = descriptions[sectionId];
+            
+            // Mark the corresponding nav link as active
+            document.querySelector(`.nav-link[onclick="showSection('${sectionId}')"]`).classList.add('active');
+            
+            // If showing calendar, apply month filter
+            if (sectionId === 'calendrier') {
+                filtrerMois();
+            }
+            
+            // If showing filters, update charts
+            if (sectionId === 'filtres') {
+                updateCharts();
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function changerAnnee() {
+            const annee = document.getElementById('annee-select').value;
+            window.location.href = `/calendrier-absences-mourtazik?annee=${annee}`;
+        }
+
+        function filtrerMois() {
+            const moisSelectionne = document.getElementById('filter-mois').value;
+            const tousLesMois = document.querySelectorAll('.calendar-container');
+            
+            tousLesMois.forEach(mois => {
+                if (moisSelectionne === 'tous' || mois.dataset.mois === moisSelectionne) {
+                    mois.style.display = 'block';
+                } else {
+                    mois.style.display = 'none';
+                }
+            });
+        }
+
+        function imprimerMois(nomMois, numeroMois, annee) {
+            const printSection = document.getElementById('print-month');
+            const title = document.getElementById('print-month-title');
+            const content = document.getElementById('print-month-content');
+            
+            title.textContent = `${nomMois} ${annee}`;
+            content.innerHTML = '';
+            
+            // Récupérer le conteneur du mois
+            const monthContainer = document.getElementById(`month-${numeroMois}`);
+            if (!monthContainer) return;
+            
+            // Récupérer toutes les entrées de repos
+            const reposEntries = monthContainer.querySelectorAll('.repos-entry');
+            
+            if (reposEntries.length === 0) {
+                content.innerHTML = '<p class="text-center">Aucun repos ce mois</p>';
+            } else {
+                // Organiser les repos par semaine
+                const reposParSemaine = {};
+                let currentWeek = 1;
+                
+                // Parcourir toutes les lignes du calendrier (chaque ligne = une semaine)
+                const calendarRows = monthContainer.querySelectorAll('tbody tr');
+                
+                calendarRows.forEach((row, weekIndex) => {
+                    const days = row.querySelectorAll('td');
+                    let hasRepos = false;
+                    
+                    // Vérifier si cette semaine contient des repos
+                    days.forEach(day => {
+                        if (day.querySelector('.repos-entry')) {
+                            hasRepos = true;
+                        }
+                    });
+                    
+                    if (hasRepos) {
+                        reposParSemaine[`Semaine ${currentWeek}`] = [];
+                        
+                        // Parcourir chaque jour de la semaine
+                        days.forEach((day, dayIndex) => {
+                            const dayNumber = day.querySelector('.day-number');
+                            if (!dayNumber || day.classList.contains('other-month')) return;
+                            
+                            const dateStr = `${annee}-${String(numeroMois).padStart(2, '0')}-${String(dayNumber.textContent).padStart(2, '0')}`;
+                            const date = new Date(dateStr);
+                            const dayName = getDayName(date);
+                            
+                            // Récupérer tous les repos de ce jour
+                            const reposJour = day.querySelectorAll('.repos-entry');
+                            if (reposJour.length > 0) {
+                                reposJour.forEach(repos => {
+                                    reposParSemaine[`Semaine ${currentWeek}`].push({
+                                        date: dateStr,
+                                        dateObj: date,
+                                        dayName: dayName,
+                                        nom: repos.getAttribute('data-nom'),
+                                        matricule: repos.getAttribute('data-matricule'),
+                                        typeRepos: repos.getAttribute('data-type'),
+                                        code: repos.getAttribute('data-type').split('(')[1].split(')')[0]
+                                    });
+                                });
+                            }
+                        });
+                        
+                        currentWeek++;
+                    }
+                });
+                
+                // Générer le contenu d'impression organisé par semaine
+                for (const semaine in reposParSemaine) {
+                    if (reposParSemaine[semaine].length > 0) {
+                        // Titre de la semaine
+                        const weekTitle = document.createElement('div');
+                        weekTitle.className = 'print-week-title';
+                        weekTitle.textContent = semaine;
+                        content.appendChild(weekTitle);
+                        
+                        // Tableau pour la semaine
+                        const table = document.createElement('table');
+                        table.className = 'print-table';
+                        
+                        // En-tête du tableau
+                        const thead = document.createElement('thead');
+                        thead.innerHTML = `
+                            <tr>
+                                <th>Date</th>
+                                <th>Jour</th>
+                                <th>Nom et Prénom</th>
+                                <th>Matricule</th>
+                                <th>Type de repos</th>
+                            </tr>
+                        `;
+                        table.appendChild(thead);
+                        
+                        // Corps du tableau
+                        const tbody = document.createElement('tbody');
+                        
+                        // Trier les repos par date
+                        reposParSemaine[semaine].sort((a, b) => new Date(a.date) - new Date(b.date));
+                        
+                        // Ajouter chaque repos
+                        reposParSemaine[semaine].forEach(repos => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${formatDate(repos.dateObj)}</td>
+                                <td>${repos.dayName}</td>
+                                <td>${repos.nom}</td>
+                                <td>${repos.matricule}</td>
+                                <td>${repos.typeRepos}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                        
+                        table.appendChild(tbody);
+                        content.appendChild(table);
+                    }
+                }
+                
+                document.getElementById('print-total-repos').textContent = reposEntries.length;
+            }
+            
+            printSection.style.display = 'block';
+            window.print();
+            printSection.style.display = 'none';
+        }
+function imprimerSemaineSelectionnee() {
+    // 1. Récupération de la date sélectionnée
+    const mois = parseInt(document.getElementById('select-mois').value);
+    const jour = parseInt(document.getElementById('select-jour').value);
+    const annee = parseInt(document.getElementById('select-annee').value);
+    
+    // Création de la date en format YYYY-MM-DD pour comparaison
+    const dateStr = `${annee}-${String(mois).padStart(2, '0')}-${String(jour).padStart(2, '0')}`;
+    const dateSelectionnee = new Date(dateStr);
+    
+    // 2. Calcul du lundi de la semaine
+    const jourSemaine = dateSelectionnee.getDay(); // 0=dimanche, 1=lundi...6=samedi
+    const diffLundi = jourSemaine === 0 ? -6 : 1 - jourSemaine;
+    const lundi = new Date(dateSelectionnee);
+    lundi.setDate(dateSelectionnee.getDate() + diffLundi);
+    
+    // 3. Préparation des dates de la semaine (lundi à dimanche)
+    const joursSemaine = [];
+    const nomsJours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    
+    for (let i = 0; i < 7; i++) {
+        const date = new Date(lundi);
+        date.setDate(lundi.getDate() + i);
+        joursSemaine.push({
+            dateObj: date,
+            dateStr: date.toISOString().split('T')[0],
+            nomJour: nomsJours[i]
+        });
+    }
+    
+    // 4. Mise à jour de l'en-tête d'impression
+    document.getElementById('week-start-date').textContent = formatDate(joursSemaine[0].dateObj);
+    document.getElementById('week-end-date').textContent = formatDate(joursSemaine[6].dateObj);
+    
+    // 5. Récupération de tous les repos de la semaine
+    const employesAvecRepos = {};
+    
+    document.querySelectorAll('.repos-entry').forEach(entry => {
+        const entryDateStr = entry.getAttribute('data-date');
+        const entryDate = new Date(entryDateStr);
+        
+        // Vérifier si la date est dans la semaine sélectionnée
+        if (entryDate >= joursSemaine[0].dateObj && entryDate <= joursSemaine[6].dateObj) {
+            const matricule = entry.getAttribute('data-matricule');
+            const nom = entry.getAttribute('data-nom');
+            const code = entry.getAttribute('data-type').split('(')[1].split(')')[0];
+            
+            if (!employesAvecRepos[matricule]) {
+                employesAvecRepos[matricule] = {
+                    nom: nom,
+                    matricule: matricule,
+                    repos: Array(7).fill('-') // Initialiser tous les jours avec '-'
+                };
+            }
+            
+            // Trouver l'index du jour dans la semaine (0=lundi, 6=dimanche)
+            const diffJours = Math.floor((entryDate - joursSemaine[0].dateObj) / (1000 * 60 * 60 * 24));
+            if (diffJours >= 0 && diffJours < 7) {
+                employesAvecRepos[matricule].repos[diffJours] = code;
+            }
+        }
+    });
+    
+    // 6. Construction du tableau d'impression
+    const tbody = document.getElementById('print-week-body');
+    tbody.innerHTML = '';
+    
+    // Trier les employés par nom
+    const employesTries = Object.values(employesAvecRepos).sort((a, b) => a.nom.localeCompare(b.nom));
+    
+    if (employesTries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center">Aucun repos cette semaine</td></tr>';
+    } else {
+        employesTries.forEach(emp => {
+            const row = document.createElement('tr');
+            
+            // Colonnes Nom et Matricule
+            row.innerHTML = `<td>${emp.nom}</td><td>${emp.matricule}</td>`;
+            
+            // Colonnes pour chaque jour de la semaine
+            emp.repos.forEach(code => {
+                if (code !== '-') {
+                    row.innerHTML += `<td class="${code}">${code}</td>`;
+                } else {
+                    row.innerHTML += '<td>-</td>';
+                }
+            });
+            
+            tbody.appendChild(row);
+        });
+    }
+    
+    // 7. Mise à jour du total
+    document.getElementById('week-total-repos').textContent = employesTries.length;
+    
+    // 8. Lancement de l'impression
+    document.getElementById('print-week').style.display = 'block';
+    window.print();
+    document.getElementById('print-week').style.display = 'none';
+}
+        function formatDate(date) {
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            return date.toLocaleDateString('fr-FR', options);
+        }
+        
+        function getDayName(date) {
+            const options = { weekday: 'long' };
+            return date.toLocaleDateString('fr-FR', options);
+        }
+        
+        // Mettre à jour les jours disponibles quand le mois change
+        document.getElementById('select-mois').addEventListener('change', function() {
+            const mois = parseInt(this.value);
+            const annee = parseInt(document.getElementById('select-annee').value);
+            const joursSelect = document.getElementById('select-jour');
+            
+            // Calculer le nombre de jours dans le mois
+            const dernierJour = new Date(annee, mois, 0).getDate();
+            
+            // Mettre à jour les options du select
+            joursSelect.innerHTML = '';
+            for (let jour = 1; jour <= dernierJour; jour++) {
+                const option = document.createElement('option');
+                option.value = jour;
+                option.textContent = jour;
+                joursSelect.appendChild(option);
+            }
+        });
+
+        // Fonction pour rechercher un employé
+        function searchEmployee() {
+            const searchTerm = document.getElementById('search-employee').value.toLowerCase();
+            if (!searchTerm) return;
+            
+            const resultsBody = document.getElementById('employee-results-body');
+            resultsBody.innerHTML = '';
+            
+            // Récupérer tous les employés du calendrier
+            const reposEntries = document.querySelectorAll('.repos-entry');
+            const employees = {};
+            
+            reposEntries.forEach(entry => {
+                const matricule = entry.getAttribute('data-matricule');
+                const nomComplet = entry.getAttribute('data-nom');
+                const [nom, prenom] = nomComplet.split(' ');
+                
+                if (!employees[matricule]) {
+                    employees[matricule] = {
+                        matricule: matricule,
+                        nom: nom,
+                        prenom: prenom || '',
+                        nomComplet: nomComplet
+                    };
+                }
+            });
+            
+            // Filtrer les employés selon le terme de recherche
+            const filteredEmployees = Object.values(employees).filter(emp => 
+                emp.nom.toLowerCase().includes(searchTerm) || 
+                (emp.prenom && emp.prenom.toLowerCase().includes(searchTerm)) ||
+                emp.matricule.toLowerCase().includes(searchTerm)
+            );
+            
+            if (filteredEmployees.length === 0) {
+                resultsBody.innerHTML = '<tr><td colspan="5" class="text-center">Aucun employé trouvé</td></tr>';
+            } else {
+                filteredEmployees.forEach(emp => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${emp.matricule}</td>
+                        <td>${emp.nom}</td>
+                        <td>${emp.prenom}</td>
+                        <td>${emp.fonction || 'Non spécifié'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="showEmployeeAbsences('${emp.matricule}', '${emp.nomComplet}')">
+                                Voir les absences
+                            </button>
+                        </td>
+                    `;
+                    resultsBody.appendChild(row);
+                });
+            }
+            
+            document.getElementById('employee-results').style.display = 'block';
+        }
+
+        // Fonction pour afficher les absences d'un employé
+        function showEmployeeAbsences(matricule, nomComplet) {
+            const section = document.getElementById('employee-absences-section');
+            const title = document.getElementById('employee-absences-title');
+            const body = document.getElementById('employee-absences-body');
+            const statsBody = document.getElementById('employee-stats-body');
+            
+            title.textContent = `Absences de ${nomComplet} (${matricule})`;
+            body.innerHTML = '';
+            statsBody.innerHTML = '';
+            
+            // Récupérer toutes les absences de l'employé
+            const reposEntries = document.querySelectorAll(`.repos-entry[data-matricule="${matricule}"]`);
+            const absences = [];
+            const stats = {};
+            
+            reposEntries.forEach(entry => {
+                const dateStr = entry.getAttribute('data-date');
+                const date = new Date(dateStr);
+                const year = date.getFullYear();
+                const typeRepos = entry.getAttribute('data-type');
+                const code = typeRepos.split('(')[1].split(')')[0];
+                
+                absences.push({
+                    date: dateStr,
+                    dateObj: date,
+                    type: typeRepos,
+                    code: code,
+                    year: year
+                });
+                
+                if (!stats[code]) {
+                    stats[code] = { count: 0, label: typeRepos };
+                }
+                stats[code].count++;
+            });
+            
+            // Filtrer par année sélectionnée
+            const selectedYear = parseInt(document.getElementById('employee-year-filter').value);
+            const filteredAbsences = absences.filter(a => a.year === selectedYear);
+            
+            // Trier les absences par date
+            filteredAbsences.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            // Afficher les absences
+            if (filteredAbsences.length === 0) {
+                body.innerHTML = '<tr><td colspan="4" class="text-center">Aucune absence cette année</td></tr>';
+            } else {
+                filteredAbsences.forEach(abs => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${formatDate(abs.dateObj)}</td>
+                        <td>${getDayName(abs.dateObj)}</td>
+                        <td>${abs.dateObj.toLocaleDateString('fr-FR', { month: 'long' })}</td>
+                        <td class="${abs.code}">${abs.type}</td>
+                    `;
+                    body.appendChild(row);
+                });
+            }
+            
+            // Calculer les statistiques pour l'année sélectionnée
+            const yearStats = {};
+            let total = 0;
+            
+            absences.forEach(abs => {
+                if (abs.year === selectedYear) {
+                    if (!yearStats[abs.code]) {
+                        yearStats[abs.code] = { count: 0, label: abs.type };
+                    }
+                    yearStats[abs.code].count++;
+                    total++;
+                }
+            });
+            
+            // Afficher les statistiques
+            for (const code in yearStats) {
+                const stat = yearStats[code];
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${stat.label}</td>
+                    <td>${stat.count}</td>
+                `;
+                statsBody.appendChild(row);
+            }
+            
+            document.getElementById('employee-total-absences').textContent = total;
+            section.style.display = 'block';
+            
+            // Faire défiler jusqu'à la section
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Filtrer les absences d'un employé par année
+        function filterEmployeeAbsencesByYear() {
+            const matricule = document.getElementById('employee-absences-title').textContent.match(/\(([^)]+)\)/)[1];
+            const nomComplet = document.getElementById('employee-absences-title').textContent.replace(/Absences de (.*) \(.*/, '$1');
+            showEmployeeAbsences(matricule, nomComplet);
+        }
+
+        // Imprimer les absences d'un employé
+        function printEmployeeAbsences() {
+            const printSection = document.getElementById('print-employee-absences');
+            const title = document.getElementById('employee-absences-title').textContent;
+            const year = document.getElementById('employee-year-filter').value;
+            const absencesBody = document.getElementById('employee-absences-body');
+            const statsBody = document.getElementById('employee-stats-body');
+            const total = document.getElementById('employee-total-absences').textContent;
+            
+            document.getElementById('print-employee-title').textContent = title;
+            document.getElementById('print-employee-year').textContent = year;
+            
+            // Copier les absences
+            const printAbsencesBody = document.getElementById('print-employee-absences-body');
+            printAbsencesBody.innerHTML = absencesBody.innerHTML;
+            
+            // Copier les statistiques
+            const printStatsBody = document.getElementById('print-employee-stats-body');
+            printStatsBody.innerHTML = statsBody.innerHTML;
+            
+            // Mettre à jour le total
+            document.getElementById('print-employee-total').textContent = total;
+            
+            // Ajouter la date actuelle
+            const today = new Date();
+            document.getElementById('print-current-date').textContent = today.toLocaleDateString('fr-FR');
+            
+            printSection.style.display = 'block';
+            window.print();
+            printSection.style.display = 'none';
+        }
+
+        // Variables pour stocker les instances de graphiques
+        let absencesParMoisChart = null;
+        let typesAbsenceChart = null;
+
+        // Mettre à jour les graphiques
+        function updateCharts() {
+            // Calculer les absences par mois
+            const absencesParMois = {};
+            const reposEntries = document.querySelectorAll('.repos-entry');
+            
+            reposEntries.forEach(entry => {
+                const dateStr = entry.getAttribute('data-date');
+                const date = new Date(dateStr);
+                const mois = date.getMonth();
+                
+                if (!absencesParMois[mois]) {
+                    absencesParMois[mois] = 0;
+                }
+                absencesParMois[mois]++;
+            });
+            
+            // Préparer les données pour le graphique
+            const moisLabels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+            const absencesData = [];
+            
+            for (let i = 0; i < 12; i++) {
+                absencesData.push(absencesParMois[i] || 0);
+            }
+            
+            // Mettre à jour ou créer le graphique des absences par mois
+            const ctx1 = document.getElementById('absencesParMoisChart').getContext('2d');
+            if (absencesParMoisChart) {
+                absencesParMoisChart.data.datasets[0].data = absencesData;
+                absencesParMoisChart.update();
+            } else {
+                absencesParMoisChart = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: moisLabels,
+                        datasets: [{
+                            label: 'Absences par mois',
+                            data: absencesData,
+                            backgroundColor: 'rgba(148, 114, 13, 0.7)',
+                            borderColor: 'rgba(148, 114, 13, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Nombre d\'absences'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Mois'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Calculer les types d'absence
+            const typesAbsence = {};
+            
+            reposEntries.forEach(entry => {
+                const typeRepos = entry.getAttribute('data-type');
+                const code = typeRepos.split('(')[1].split(')')[0];
+                
+                if (!typesAbsence[code]) {
+                    typesAbsence[code] = 0;
+                }
+                typesAbsence[code]++;
+            });
+            
+            // Préparer les données pour le graphique
+            const typeLabels = [];
+            const typeData = [];
+            const backgroundColors = [];
+            
+            for (const code in typesAbsence) {
+                typeLabels.push(code);
+                typeData.push(typesAbsence[code]);
+                
+                // Couleur en fonction du type d'absence
+                const colors = {
+                    'RH': '#FF6B6B',
+                    'CA': '#4ECDC4',
+                    'AT': '#45B7D1',
+                    'F': '#A5D8FF',
+                    'M': '#FFD166',
+                    'CN': '#83C5BE',
+                    'MAL': '#FFDDD2',
+                    'RC': '#e8f5e9'
+                };
+                
+                backgroundColors.push(colors[code] || '#999999');
+            }
+            
+            // Mettre à jour ou créer le graphique des types d'absence
+            const ctx2 = document.getElementById('typesAbsenceChart').getContext('2d');
+            if (typesAbsenceChart) {
+                typesAbsenceChart.data.labels = typeLabels;
+                typesAbsenceChart.data.datasets[0].data = typeData;
+                typesAbsenceChart.data.datasets[0].backgroundColor = backgroundColors;
+                typesAbsenceChart.update();
+            } else {
+                typesAbsenceChart = new Chart(ctx2, {
+                    type: 'pie',
+                    data: {
+                        labels: typeLabels,
+                        datasets: [{
+                            data: typeData,
+                            backgroundColor: backgroundColors,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((acc, data) => acc + data, 0);
+                                        const percentage = Math.round((value / total) * 100);
+                                        return `${label}: ${value} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Mettre à jour le total des absences
+            document.getElementById('total-absences').textContent = reposEntries.length;
+            document.getElementById('calendar-total-absences').textContent = reposEntries.length;
+        }
+
+        // Initialiser le filtre au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            filtrerMois();
+            updateCharts();
+            
+            // Mettre à jour les jours disponibles pour le mois sélectionné
+            const moisSelect = document.getElementById('select-mois');
+            if (moisSelect) {
+                moisSelect.dispatchEvent(new Event('change'));
+            }
+        });
+    </script>
+</body>
+</html>

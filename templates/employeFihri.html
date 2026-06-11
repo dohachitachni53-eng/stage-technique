@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Employés - Fihri</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1a1a1a;
+            --primary-gray: #2d2d2d;
+            --secondary-gray: #3d3d3d;
+            --light-gray: #e0e0e0;
+            --accent-color: #104685;
+            --text-light: #f8f9fa;
+            --table-border: #c0c1c2;
+            --background-gray: #b6b9bc;
+        }
+        
+        body {
+            background-color: #4a5c6d
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Bouton retour stylé - Nouveau style icône seulement */
+        .back-to-dashboard {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: white;
+            color: var(--accent-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--accent-color);
+        }
+        
+        .back-to-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        /* Header stylé */
+        .main-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-gray));
+            color: var(--text-light);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        
+        .main-header:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .main-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent-color);
+        }
+        
+        .main-header h1 {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.8rem;
+        }
+        
+        .main-header h2 {
+            font-weight: 400;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Boutons stylés - Design 2025 */
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .buttons-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-custom {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-custom:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-custom-primary {
+            background-color: var(--accent-color);
+            color: white;
+            background-image: linear-gradient(to right, var(--accent-color), #3a7bc8);
+        }
+        
+        .btn-custom-primary:hover {
+            background-image: linear-gradient(to right, #3a7bc8, #2a6bb8);
+        }
+        
+        .btn-custom-success {
+            background-color: #28a745;
+            color: white;
+            background-image: linear-gradient(to right, #28a745, #218838);
+        }
+        
+        .btn-custom-success:hover {
+            background-image: linear-gradient(to right, #218838, #1a732e);
+        }
+        
+        .btn-custom-secondary {
+            background-color: var(--secondary-gray);
+            color: white;
+            background-image: linear-gradient(to right, var(--secondary-gray), #464343);
+        }
+        
+        .btn-custom-secondary:hover {
+            background-image: linear-gradient(to right, #7f7e7e, #6f6b6b);
+        }
+        
+        /* Filtre de recherche - Modifié avec bordure grise */
+        .search-filter {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 3px solid #4c4b4b; /* Bordure grise ajoutée */
+        }
+        
+        .filter-title {
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            min-width: 200px;
+            border-radius: 8px;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(74, 144, 226, 0.25);
+            outline: none;
+        }
+        
+        /* Tableau stylé avec bordures */
+        .table-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.3s ease;
+            margin-bottom: 30px;
+            border: 1px solid var(--table-border);
+        }
+        
+        .table-container:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+        }
+        
+        .table thead th {
+            background-color: var(--primary-dark);
+            color: white;
+            font-weight: 500;
+            border: none;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+        }
+        
+        .table thead th:first-child {
+            border-top-left-radius: 8px;
+        }
+        
+        .table thead th:last-child {
+            border-top-right-radius: 8px;
+        }
+        
+        .table tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(74, 144, 226, 0.05);
+            transform: scale(1.005);
+        }
+        
+        .table td, .table th {
+            vertical-align: middle;
+            padding: 12px 15px;
+            border: 1px solid var(--table-border);
+            border-top: none;
+            border-left: none;
+        }
+        
+        .table td:first-child, .table th:first-child {
+            border-left: 1px solid var(--table-border);
+        }
+        
+        .table tbody tr:last-child td {
+            border-bottom: 1px solid var(--table-border);
+        }
+        
+        .table tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 8px;
+        }
+        
+        .table tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 8px;
+        }
+        
+        /* Boutons d'action dans le tableau */
+        .btn-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            margin: 0 3px;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn-edit {
+            background-color: rgba(74, 144, 226, 0.1);
+            color: var(--accent-color);
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(74, 144, 226, 0.2);
+        }
+        
+        .btn-delete {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+        
+        .btn-delete:hover {
+            background-color: rgba(220, 53, 69, 0.2);
+        }
+        
+        /* Modals stylés */
+        .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background-color: var(--primary-dark);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            padding: 18px 25px;
+            border-bottom: none;
+        }
+        
+        .modal-title {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            border-top: none;
+            padding: 18px 25px;
+            background-color: #f8f9fa;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(74, 144, 226, 0.25);
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        /* Animation pour les lignes du tableau */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .table tbody tr {
+            animation: fadeIn 0.4s ease forwards;
+            opacity: 0;
+        }
+        
+        .table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        .table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+        .table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+        .table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+        .table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+        .table tbody tr:nth-child(n+6) { animation-delay: 0.6s; }
+        
+        /* Badge pour sous-traitant */
+        .badge-subcontractor {
+            background-color: #6c757d;
+            color: white;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        /* Styles pour l'impression */
+        @media print {
+            body { 
+                padding: 0; 
+                margin: 0; 
+                background: white; 
+                font-size: 12pt; 
+            }
+            .no-print, .btn, .modal, .modal-backdrop { 
+                display: none !important; 
+            }
+            .table-container { 
+                box-shadow: none; 
+                border: 1px solid #ddd;
+                padding: 0; 
+            }
+            .print-header { 
+                text-align: center; 
+                margin-bottom: 20px; 
+                border-bottom: 2px solid #2C4D7E; 
+                padding-bottom: 15px; 
+            }
+            .print-header img { 
+                height: 70px; 
+                margin-bottom: 10px; 
+            }
+            .print-title { 
+                color: #061121; 
+                font-size: 18pt; 
+                margin: 5px 0; 
+            }
+            .print-subtitle { 
+                font-size: 14pt; 
+                margin-bottom: 10px; 
+            }
+            .print-date { 
+                font-style: italic; 
+                margin-bottom: 15px; 
+            }
+            table { 
+                width: 100%; 
+                border-collapse: collapse; 
+                border: 1px solid #ddd;
+            }
+            table th { 
+                background-color: #0c1728 !important; 
+                color: white !important; 
+                border: 1px solid #ddd !important;
+            }
+            table td, table th { 
+                border: 1px solid #ddd !important; 
+                padding: 8px; 
+            }
+            .table-striped tbody tr:nth-of-type(odd) { 
+                background-color: rgba(0,0,0,.03); 
+            }
+            .footer { 
+                margin-top: 30px; 
+                text-align: right; 
+                font-size: 10pt; 
+                border-top: 1px solid #ddd; 
+                padding-top: 10px; 
+            }
+            @page { 
+                size: A4; 
+                margin: 15mm; 
+            }
+            
+            /* Supprimer les emojis des fonctions dans l'impression */
+            td.function-cell:before {
+                content: "" !important;
+            }
+            td.function-cell {
+                text-indent: 0 !important;
+            }
+        }
+        
+        .no-screen { display: none; }
+        @media print {
+            .no-screen { display: block; }
+            .no-print { display: none; }
+        }
+        
+        /* Style pour les cellules de fonction avec emoji (version écran seulement) */
+        @media screen {
+            td.function-cell[data-function="CEL"]:before {
+                content: "🚢 ";
+            }
+            td.function-cell[data-function="CER"]:before {
+                content: "⚓ ";
+            }
+            td.function-cell[data-function="DOCKER"]:before {
+                content: "🛳️ ";
+            }
+            td.function-cell[data-function="PESEUR"]:before {
+                content: "⚖️ ";
+            }
+            td.function-cell[data-function="CHEF D'EQUIPE"]:before {
+                content: "👔 ";
+            }
+            td.function-cell[data-function="CHEF D'ESCALE"]:before {
+                content: "🎖️ ";
+            }
+        }
+        .btn-custom-excel {
+    background-color: #1d6f42;
+    color: white;
+    background-image: linear-gradient(to right, #1d6f42, #2a8a55);
+    border: none;
+}
+
+.btn-custom-excel:hover {
+    background-image: linear-gradient(to right, #2a8a55, #1d6f42);
+    color: white;
+}
+    </style>
+</head>
+<body>
+    <a href="{{ url_for('dashboard') }}" class="back-to-dashboard no-print" title="Retour au dashboard">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    
+    <div class="container">
+        <div class="main-header no-print">
+            <h1>Gestion des Employés - Groupe C</h1>
+            <h2>Chef d'escale: Ahmed Fihri</h2>
+        </div>
+
+       
+        <div class="action-buttons no-print">
+            <div class="buttons-group">
+                <button type="button" class="btn btn-custom btn-custom-success" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                    <i class="fas fa-plus-circle"></i> Ajouter un employé
+                </button>
+            </div>
+            <button class="btn btn-custom btn-custom-primary" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimer
+            </button>
+             <button class="btn btn-custom btn-custom-excel" id="exportExcelBtn">
+            <i class="fas fa-file-excel"></i> Exporter Excel
+        </button>
+        </div>
+
+<!-- Filtre de recherche par fonction - déjà encadré en gris avec la bordure -->
+<div class="search-filter no-print">
+    <h3 class="filter-title"><i class="fas fa-filter"></i> Filtres de recherche</h3>
+    <div class="filter-group">
+        <select id="functionFilter" class="filter-select">
+            <option value="">Toutes les fonctions</option>
+            <option value="CEL">CEL</option>
+            <option value="CER">CER</option>
+            <option value="DOCKER">Docker</option>
+            <option value="PESEUR">Peseur</option>
+            <option value="CHEF D'EQUIPE">Chef d'équipe</option>
+            <option value="CHEF D'ESCALE">Chef d'escale</option>
+        </select>
+        <button id="resetFilter" class="btn btn-custom btn-custom-secondary">
+            <i class="fas fa-sync-alt"></i> Réinitialiser
+        </button>
+    </div>
+</div>
+
+        <div class="table-container">
+            <!-- En-tête pour l'impression -->
+            <div class="print-header no-screen">
+                <img src="{{ url_for('static', filename='Marsamaroc-logo.png') }}" alt="Marsa Maroc Logo">
+                <h1 class="print-title">LISTE DES EMPLOYÉS - GROUPE C</h1>
+                <h2 class="print-subtitle">Service: Escale - Chef d'escale: Ahmed Fihri</h2>
+                <div class="print-date">Imprimé le: <span id="print-date"></span></div>
+            </div>
+            
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Fonction</th>
+                        <th>Groupe</th>
+                        <th>Sous-traitant</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                    {% for emp in employes %}
+                    <tr data-function="{{ emp.fonction }}">
+                        <td>{{ emp.matricule }}</td>
+                        <td>{{ emp.nom }}</td>
+                        <td>{{ emp.prenom }}</td>
+                        <td class="function-cell" data-function="{{ emp.fonction }}">{{ emp.fonction }}</td>
+                        <td>{{ emp.groupe_id }}</td>
+                        <td>
+                            {% if emp.est_sous_traitant %}
+                                <span class="badge-subcontractor">Oui</span>
+                            {% else %}
+                                Non
+                            {% endif %}
+                        </td>
+                        <td class="no-print">
+                            <button class="btn-action btn-edit" onclick="openEditModal('{{ emp.matricule }}', '{{ emp.nom }}', '{{ emp.prenom }}', '{{ emp.fonction }}', {{ emp.groupe_id }}, {{ emp.est_sous_traitant }}, {{ emp.est_chef_escale }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="confirmDelete('{{ emp.matricule }}')">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <!-- Pied de page pour l'impression -->
+            <div class="footer no-screen">
+                <div>Total employés: {{ employes|length }}</div>
+                <div>Document généré par le système de gestion des ressources</div>
+            </div>
+        </div>
+
+        <!-- Modal pour ajouter un employé -->
+        <div class="modal fade" id="addEmployeeModal" tabindex="-1" aria-labelledby="addEmployeeModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addEmployeeModalLabel">Ajouter un employé</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="addEmployeeForm" action="{{ url_for('add_employee_fihri') }}" method="POST">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="matricule" class="form-label">Matricule</label>
+                                <input type="text" class="form-control" id="matricule" name="matricule" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="nom" class="form-label">Nom</label>
+                                <input type="text" class="form-control" id="nom" name="nom" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="prenom" class="form-label">Prénom</label>
+                                <input type="text" class="form-control" id="prenom" name="prenom" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="fonction" class="form-label">Fonction</label>
+                                <select class="form-select" id="fonction" name="fonction" required>
+                                    <option value="CEL">CEL</option>
+                                    <option value="CER">CER</option>
+                                    <option value="DOCKER">Docker</option>
+                                    <option value="PESEUR">Peseur</option>
+                                    <option value="CHEF D'EQUIPE">Chef d'équipe</option>
+                                    <option value="CHEF D'ESCALE">Chef d'escale</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="groupe_id" class="form-label">Groupe</label>
+                                <select class="form-select" id="groupe_id" name="groupe_id" required>
+                                    <option value="1">A</option>
+                                    <option value="2">B</option>
+                                    <option value="3" selected>C</option>
+                                </select>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="est_sous_traitant" name="est_sous_traitant">
+                                <label class="form-check-label" for="est_sous_traitant">Sous-traitant</label>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="est_chef_escale" name="est_chef_escale">
+                                <label class="form-check-label" for="est_chef_escale">Chef d'escale</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-custom btn-custom-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-custom btn-custom-primary">Ajouter</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour modifier un employé -->
+        <div class="modal fade" id="editEmployeeModal" tabindex="-1" aria-labelledby="editEmployeeModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editEmployeeModalLabel">Modifier l'employé</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="editEmployeeForm" action="{{ url_for('update_employee_fihri') }}" method="POST">
+                        <input type="hidden" id="edit_matricule" name="matricule">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="edit_nom" class="form-label">Nom</label>
+                                <input type="text" class="form-control" id="edit_nom" name="nom" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit_prenom" class="form-label">Prénom</label>
+                                <input type="text" class="form-control" id="edit_prenom" name="prenom" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit_fonction" class="form-label">Fonction</label>
+                                <select class="form-select" id="edit_fonction" name="fonction" required>
+                                    <option value="CEL">CEL</option>
+                                    <option value="CER">CER</option>
+                                    <option value="DOCKER">Docker</option>
+                                    <option value="PESEUR">Peseur</option>
+                                    <option value="CHEF D'EQUIPE">Chef d'équipe</option>
+                                    <option value="CHEF D'ESCALE">Chef d'escale</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit_groupe_id" class="form-label">Groupe</label>
+                                <select class="form-select" id="edit_groupe_id" name="groupe_id" required>
+                                    <option value="1">A</option>
+                                    <option value="2">B</option>
+                                    <option value="3">C</option>
+                                </select>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="edit_est_sous_traitant" name="est_sous_traitant">
+                                <label class="form-check-label" for="edit_est_sous_traitant">Sous-traitant</label>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="edit_est_chef_escale" name="est_chef_escale">
+                                <label class="form-check-label" for="edit_est_chef_escale">Chef d'escale</label>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-custom btn-custom-secondary" data-bs-dismiss="modal">Annuler</button>
+                            <button type="submit" class="btn btn-custom btn-custom-primary">Enregistrer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openEditModal(matricule, nom, prenom, fonction, groupe_id, est_sous_traitant, est_chef_escale) {
+            document.getElementById('edit_matricule').value = matricule;
+            document.getElementById('edit_nom').value = nom;
+            document.getElementById('edit_prenom').value = prenom;
+            document.getElementById('edit_fonction').value = fonction;
+            document.getElementById('edit_groupe_id').value = groupe_id;
+            document.getElementById('edit_est_sous_traitant').checked = est_sous_traitant;
+            document.getElementById('edit_est_chef_escale').checked = est_chef_escale;
+            
+            var editModal = new bootstrap.Modal(document.getElementById('editEmployeeModal'));
+            editModal.show();
+        }
+
+        function confirmDelete(matricule) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet employé ?')) {
+                window.location.href = '/delete_employee_fihri/' + matricule;
+            }
+        }
+
+        // Ajouter la date d'impression
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('print-date').textContent = now.toLocaleDateString('fr-FR', options);
+            
+            // Animation au chargement
+            setTimeout(() => {
+                document.querySelector('.main-header').style.transform = 'translateY(0)';
+            }, 100);
+            
+            // Filtre par fonction
+            const functionFilter = document.getElementById('functionFilter');
+            const resetFilter = document.getElementById('resetFilter');
+            const employeeRows = document.querySelectorAll('#employeeTableBody tr');
+            
+            functionFilter.addEventListener('change', function() {
+                const selectedFunction = this.value;
+                
+                employeeRows.forEach(row => {
+                    const rowFunction = row.getAttribute('data-function');
+                    
+                    if (selectedFunction === '' || rowFunction === selectedFunction) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+            
+            resetFilter.addEventListener('click', function() {
+                functionFilter.value = '';
+                employeeRows.forEach(row => {
+                    row.style.display = '';
+                });
+            });
+        });
+
+
+
+
+        document.getElementById('exportExcelBtn').addEventListener('click', async function() {
+    try {
+        // Création du workbook
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'Marsa Maroc';
+        workbook.lastModifiedBy = 'Système de Gestion';
+        
+        // Création de la feuille
+        const worksheet = workbook.addWorksheet('Employés Groupe C', {
+            pageSetup: { paperSize: 9, orientation: 'landscape' }
+        });
+
+        // Styles
+        const styles = {
+            header: {
+                font: { bold: true, color: { argb: 'FFFFFFFF' }, size: 12 },
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF104685' } },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FF000000' } },
+                    left: { style: 'thin', color: { argb: 'FF000000' } },
+                    bottom: { style: 'thin', color: { argb: 'FF000000' } },
+                    right: { style: 'thin', color: { argb: 'FF000000' } }
+                },
+                alignment: { vertical: 'middle', horizontal: 'center' }
+            },
+            cell: {
+                font: { size: 11 },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFD3D3D3' } },
+                    left: { style: 'thin', color: { argb: 'FFD3D3D3' } },
+                    bottom: { style: 'thin', color: { argb: 'FFD3D3D3' } },
+                    right: { style: 'thin', color: { argb: 'FFD3D3D3' } }
+                },
+                alignment: { vertical: 'middle', horizontal: 'left' }
+            },
+            centeredCell: {
+                font: { size: 11 },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFD3D3D3' } },
+                    left: { style: 'thin', color: { argb: 'FFD3D3D3' } },
+                    bottom: { style: 'thin', color: { argb: 'FFD3D3D3' } },
+                    right: { style: 'thin', color: { argb: 'FFD3D3D3' } }
+                },
+                alignment: { vertical: 'middle', horizontal: 'center' }
+            }
+        };
+
+        // Titres et en-têtes
+        worksheet.mergeCells('A1:F1');
+        worksheet.getCell('A1').value = 'LISTE DES EMPLOYÉS - GROUPE C';
+        worksheet.getCell('A1').style = {
+            font: { bold: true, size: 16, color: { argb: 'FF104685' } },
+            alignment: { vertical: 'middle', horizontal: 'center' }
+        };
+
+        worksheet.mergeCells('A2:F2');
+        worksheet.getCell('A2').value = 'Service: Escale - Chef d\'escale: Ahmed Fihri';
+        worksheet.getCell('A2').style = {
+            font: { italic: true, size: 12 },
+            alignment: { vertical: 'middle', horizontal: 'center' }
+        };
+
+        const now = new Date();
+        worksheet.mergeCells('A3:F3');
+        worksheet.getCell('A3').value = 'Exporté le: ' + now.toLocaleDateString('fr-FR', { 
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', 
+            hour: '2-digit', minute: '2-digit'
+        });
+        worksheet.getCell('A3').style = {
+            font: { size: 11 },
+            alignment: { vertical: 'middle', horizontal: 'center' }
+        };
+
+        // En-têtes de colonnes (ligne 4)
+        worksheet.addRow(['Matricule', 'Nom', 'Prénom', 'Fonction', 'Groupe', 'Sous-traitant']);
+        const headerRow = worksheet.getRow(4);
+        headerRow.eachCell(cell => {
+            cell.style = styles.header;
+        });
+
+        // Récupération des données sans doublons
+        const seenMatricules = new Set();
+        const employeesData = [];
+        
+        document.querySelectorAll('#employeeTableBody tr').forEach(row => {
+            if(row.style.display !== 'none') {
+                const cells = row.querySelectorAll('td');
+                const matricule = cells[0].textContent.trim();
+                
+                // Vérification des doublons
+                if (!seenMatricules.has(matricule)) {
+                    seenMatricules.add(matricule);
+                    
+                    employeesData.push({
+                        matricule: matricule,
+                        nom: cells[1].textContent.trim(),
+                        prenom: cells[2].textContent.trim(),
+                        fonction: cells[3].textContent.trim(),
+                        groupe: cells[4].textContent.trim(),
+                        sousTraitant: cells[5].querySelector('.badge-subcontractor') ? 'Oui' : 'Non'
+                    });
+                }
+            }
+        });
+
+        // Tri des données par matricule
+        employeesData.sort((a, b) => a.matricule.localeCompare(b.matricule));
+
+        // Ajout des données triées et sans doublons
+        employeesData.forEach(emp => {
+            const row = worksheet.addRow([
+                emp.matricule,
+                emp.nom,
+                emp.prenom,
+                emp.fonction,
+                emp.groupe,
+                emp.sousTraitant
+            ]);
+            
+            // Appliquer les styles
+            row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+                cell.style = colNumber === 1 || colNumber >= 4 ? styles.centeredCell : styles.cell;
+            });
+        });
+
+        // Style alterné pour les lignes de données
+        for (let i = 5; i <= worksheet.rowCount; i++) {
+            const row = worksheet.getRow(i);
+            if (i % 2 === 0) {
+                row.eachCell({ includeEmpty: true }, cell => {
+                    cell.fill = {
+                        type: 'pattern',
+                        pattern: 'solid',
+                        fgColor: { argb: 'FFF2F2F2' }
+                    };
+                });
+            }
+        }
+
+        // Ajustement des largeurs de colonnes
+        worksheet.columns = [
+            { width: 15 }, // Matricule
+            { width: 20 }, // Nom
+            { width: 20 }, // Prénom
+            { width: 20 }, // Fonction
+            { width: 10 }, // Groupe
+            { width: 15 }  // Sous-traitant
+        ];
+
+        // Pied de page avec le total
+        const lastRow = worksheet.rowCount + 1;
+        worksheet.mergeCells(`A${lastRow}:E${lastRow}`);
+        worksheet.getCell(`A${lastRow}`).value = `Total employés: ${employeesData.length}`;
+        worksheet.getCell(`A${lastRow}`).style = {
+            font: { bold: true },
+            alignment: { vertical: 'middle', horizontal: 'right' }
+        };
+        worksheet.getCell(`F${lastRow}`).value = '';
+        
+        // Génération du fichier
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        saveAs(blob, `Employes_Groupe_C_${now.toISOString().split('T')[0]}.xlsx`);
+        
+    } catch (error) {
+        console.error('Erreur lors de l\'export Excel:', error);
+        alert('Une erreur est survenue lors de l\'export. Veuillez réessayer.');
+    }
+});
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</body>
+</html>

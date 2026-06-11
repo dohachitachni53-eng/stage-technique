@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail Opérationnel | Marsa Maroc</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --black-dark: #2c3e50;
+            --black-medium: #2c3e50;
+            --black-light: #2c3e50;
+            --gold-primary: #b28d14;
+            --gold-light: #b28d14;
+            --gray-primary: #7D7D7D;
+            --foam-white: #F5F5F5;
+            --steel-gray: #8C8C8C;
+        }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--foam-white);
+            color: var(--black-dark);
+            overflow-x: hidden;
+        }
+        
+        /* Navigation Luxe */
+        .navbar-luxe {
+            background: var(--black-dark);
+            padding: 15px 0;
+            border-bottom: 3px solid var(--gold-primary);
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeInDown 0.8s;
+        }
+        
+        .navbar-brand img {
+            height: 40px;
+            filter: brightness(0) invert(1);
+            transition: transform 0.3s;
+        }
+        
+        .navbar-brand img:hover {
+            transform: scale(1.05);
+        }
+        
+        .user-greeting {
+            color: white;
+            font-weight: 500;
+            margin-right: 20px;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .logout-btn {
+            color: var(--gold-light);
+            border: 3px solid var(--gold-primary);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .logout-btn:hover {
+            background: var(--gold-primary);
+            color: var(--black-dark);
+            transform: translateY(-2px);
+        }
+        
+        /* Header Marin */
+        .maritime-header {
+            background: linear-gradient(rgba(90, 88, 88, 0.85), rgba(94, 93, 93, 0.9)), 
+                        url('static/images/marsa_maroc.jpg');
+            background-size: cover;
+            background-position: center;
+            padding: 200px ;
+            margin-bottom: 50px;
+            position: relative;
+            animation: fadeIn 1s;
+        }
+        
+        .header-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: white;
+            font-size: 2.8rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+            animation: zoomIn 1s;
+        }
+        
+        .header-subtitle {
+            color: var(--gold-light);
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            animation: fadeInUp 1s;
+        }
+        
+        /* Sections Chefs */
+        .chief-container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto 80px;
+            padding: 0 20px;
+        }
+        
+        .chief-column {
+            width: 32%;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .chief-column:hover {
+            transform: translateY(-10px);
+        }
+        
+        .chief-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid var(--gold-primary);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .chief-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .chief-header {
+            background: linear-gradient(to right, var(--black-medium), var(--black-light));
+            padding: 25px;
+            color: white;
+            position: relative;
+        }
+        
+        .chief-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .chief-shift {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+        
+        .shift-icon {
+            position: absolute;
+            right: 25px;
+            top: 25px;
+            font-size: 1.8rem;
+            color: var(--gold-light);
+            animation: pulse 2s infinite;
+        }
+        
+        .chief-body {
+            padding: 30px;
+            flex-grow: 1;
+        }
+        
+        .option-item {
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(125, 125, 125, 0.2);
+            padding-bottom: 25px;
+            transition: all 0.3s;
+        }
+        
+        .option-item:hover {
+            border-bottom-color: var(--gold-primary);
+        }
+        
+        .option-item:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .option-title {
+            font-weight: 600;
+            color: var(--black-dark);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--foam-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: var(--black-light);
+            font-size: 1rem;
+            border: 1px solid #b28d14;
+            transition: all 0.3s;
+        }
+        
+        .option-item:hover .option-icon {
+            background: var(--gold-primary);
+            color: white;
+            border-color: var(--gold-primary);
+        }
+        
+        .option-desc {
+            color: var(--steel-gray);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-left: 51px;
+        }
+        
+        .btn-luxe {
+            background: var(--black-dark);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .btn-luxe:hover {
+            background: var(--gold-primary);
+            color: var(--black-dark);
+            transform: translateX(5px);
+        }
+        
+        .btn-luxe i {
+            margin-left: 8px;
+            font-size: 0.9rem;
+            transition: transform 0.3s;
+        }
+        
+        .btn-luxe:hover i {
+            transform: translateX(3px);
+        }
+        
+        /* Footer Marin */
+        .maritime-footer {
+            background: var(--black-dark);
+            color: white;
+            padding: 3px 0;
+            text-align: center;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            animation: fadeInUp 1s;
+        }
+        
+        .footer-logo {
+            height: 30px;
+            margin-bottom: 20px;
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+            transition: transform 0.5s;
+        }
+        
+        .footer-logo:hover {
+            transform: rotateY(180deg);
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .chief-container {
+                flex-direction: column;
+            }
+            
+            .chief-column {
+                width: 100%;
+                margin-bottom: 30px;
+            }
+            
+            .header-title {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Luxe -->
+    <nav class="navbar navbar-expand-lg navbar-luxe">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="/static/Marsamaroc-logo.png" alt="Marsa Maroc">
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="user-greeting">Bienvenue, {{ username }}</span>
+                <a href="/" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Maritime -->
+    <header class="maritime-header">
+        <div class="container text-center">
+            <h1 class="header-title">GESTION DES ESCALES</h1>
+            <p class="header-subtitle">Portail Opérationnel des Chefs d'Escale</p>
+        </div>
+    </header>
+
+    <!-- Sections Chefs -->
+    <div class="chief-container">
+        <!-- Chef Mourtazik -->
+        <div class="chief-column animate__animated animate__fadeInLeft">
+            <div class="chief-card">
+                <div class="chief-header">
+                    <h3 class="chief-name">Mourtazik</h3>
+                    <p class="chief-shift"> <i class="fas fa-sun"></i> SHIFT MATIN • 07H - 15H<br><i class="fas fa-clock"></i> SHIFT APRÈS-MIDI • 15H - 23H<br>  <i class="fas fa-moon"></i> SHIFT NUIT • 23H - 07H</p>
+                    <div class="shift-icon">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                     
+                </div>
+                
+                <div class="chief-body">
+                    <div class="option-item">
+    <h4 class="option-title">
+        <span class="option-icon">
+            <i class="fas fa-user-shield"></i>
+        </span>
+        Mon Compte
+    </h4>
+    <p class="option-desc">
+        Gérer les paramètres de votre compte et votre adresse email.
+    </p>
+    <a href="{{ url_for('mon_compte') }}" class="btn-luxe">
+        Accéder <i class="fas fa-arrow-right"></i>
+    </a>
+</div>
+
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-users"></i>
+                            </span>
+                            Affectation Moyens Humains
+                        </h4>
+                        <p class="option-desc">
+                            Gestion et allocation du personnel pour les opérations portuaires.
+                        </p>
+                        <a href="{{ url_for('mourtazik_interface') }}" class="btn-luxe">
+                            Accéder <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </span>
+                            Programmation Repos
+                        </h4>
+                        <p class="option-desc">
+                            Planification et gestion des repos du personnel opérationnel.
+                        </p>
+                        <a href="/calendrier-absences-mourtazik" class="btn-luxe">
+                            Accéder aux repos<i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-users-cog"></i>
+                            </span>
+                            gestion de mes employes
+                        </h4>
+                        <p class="option-desc">
+                            ajouter / modifier / supprimer.
+                        </p>
+                        <a href="{{ url_for('employes_mourtazik') }}" class="btn-luxe">
+                            Accéder pour gerer  <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chef Fihri -->
+        <div class="chief-column animate__animated animate__fadeInUp">
+            <div class="chief-card">
+                <div class="chief-header">
+                    <h3 class="chief-name">Fihri</h3>
+                    <p class="chief-shift"><i class="fas fa-sun"></i> SHIFT MATIN • 07H - 15H<br><i class="fas fa-clock"></i> SHIFT APRÈS-MIDI • 15H - 23H<br>  <i class="fas fa-moon"></i> SHIFT NUIT • 23H - 07H</p>
+                    <div class="shift-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                </div>
+                <div class="chief-body">
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            
+<div class="chief-body">
+                    <div class="option-item">
+    <h4 class="option-title">
+        <span class="option-icon">
+            <i class="fas fa-user-shield"></i>
+        </span>
+        Mon Compte
+    </h4>
+    <p class="option-desc">
+        Gérer les paramètres de votre compte et votre adresse email.
+    </p>
+    <a href="{{ url_for('mon_compte_fihri') }}" class="btn-luxe">
+        Accéder <i class="fas fa-arrow-right"></i>
+    </a>
+</div>
+                            <span class="option-icon">
+                                <i class="fas fa-users"></i>
+                            </span>
+                            Affectation Moyens Humains
+                        </h4>
+                        <p class="option-desc">
+                            Gestion et allocation du personnel pour les opérations portuaires.
+                        </p>
+                        <a href="/fihri" class="btn-luxe">
+                            Accéder <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </span>
+                            Programmation Repos
+                        </h4>
+                        <p class="option-desc">
+                            Planification et gestion des repos du personnel opérationnel.
+                        </p>
+                        <a href="/calendrier-absences" class="btn-luxe">
+                            Accéder aux repos<i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-users-cog"></i>
+                            </span>
+                            gestion de mes employes
+                        </h4>
+                        <p class="option-desc">
+                            ajouter / modifier / supprimer.
+                        </p>
+                        <a href="{{ url_for('employes_fihri') }}" class="btn-luxe">
+                            Accéder pour gerer  <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chef Essalah -->
+        <div class="chief-column animate__animated animate__fadeInRight">
+            <div class="chief-card">
+                <div class="chief-header">
+                    <h3 class="chief-name">Essalah</h3>
+                    <p class="chief-shift"><i class="fas fa-sun"></i> SHIFT MATIN • 07H - 15H<br><i class="fas fa-clock"></i> SHIFT APRÈS-MIDI • 15H - 23H<br>  <i class="fas fa-moon"></i> SHIFT NUIT • 23H - 07H</p>
+                    <div class="shift-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <div class="chief-body">
+                    <div class="option-item">
+                        <h4 class="option-title">
+                                                   
+<div class="chief-body">
+                    <div class="option-item">
+    <h4 class="option-title">
+        <span class="option-icon">
+            <i class="fas fa-user-shield"></i>
+        </span>
+        Mon Compte
+    </h4>
+    <p class="option-desc">
+        Gérer les paramètres de votre compte et votre adresse email.
+    </p>
+    <a href="{{ url_for('mon_compte_essalah') }}" class="btn-luxe">
+        Accéder <i class="fas fa-arrow-right"></i>
+    </a>
+</div>
+                            <span class="option-icon">
+                                <i class="fas fa-users"></i>
+                            </span>
+                            Affectation Moyens Humains
+                        </h4>
+                        <p class="option-desc">
+                            Gestion et allocation du personnel pour les opérations portuaires .
+                        </p>
+                        <a href="{{ url_for('essalah_interface') }}" class="btn-luxe">
+                            Accéder <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </span>
+                            Programmation Repos
+                        </h4>
+                        <p class="option-desc">
+                            Planification et gestion des repos du personnel opérationnel.
+                        </p>
+                        <a href="/calendrier-absences-essalah" class="btn-luxe">
+                            Accéder aux repos<i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="option-item">
+                        <h4 class="option-title">
+                            <span class="option-icon">
+                                <i class="fas fa-users-cog"></i>
+                            </span>
+                            gestion de mes employes
+                        </h4>
+                        <p class="option-desc">
+                            ajouter / modifier / supprimer.
+                        </p>
+                        <a href="{{ url_for('employes_essalah') }}" class="btn-luxe">
+                            Accéder pour gerer  <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Maritime -->
+    <footer class="maritime-footer">
+        <div class="container">
+            <img src="/static/Marsamaroc-logo.png" alt="Marsa Maroc" class="footer-logo">
+            <p>SYSTÈME DE GESTION OPÉRATIONNELLE • MARSA MAROC</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animation au scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const chiefColumns = document.querySelectorAll('.chief-column');
+            
+            chiefColumns.forEach((column, index) => {
+                // Délai différent pour chaque colonne
+                column.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            // Animation au scroll
+            window.addEventListener('scroll', function() {
+                chiefColumns.forEach(column => {
+                    const columnPosition = column.getBoundingClientRect().top;
+                    const screenPosition = window.innerHeight / 1.2;
+                    
+                    if(columnPosition < screenPosition) {
+                        column.classList.add('animate__animated', 'animate__fadeInUp');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
